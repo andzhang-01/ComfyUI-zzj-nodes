@@ -17,18 +17,6 @@
 - 共 55 个节点：54 个经典节点 + 1 个 V3 图库节点，分布 9 个 `zzj/*` 分类。
 - 移出注册表：`ZzjWanLoraManager`、`ZzjSaveImageJPG`（源文件保留）。
 
-### 品牌统一（2026-12-26，发布前清理）
-- 图库模块去掉旧缩写 `ghil`，统一为 `zzj_gallery`：
-  - 文件：`zzj_gallery_catalog.py`、`web/zzj_gallery.js`、`web/zzj_gallery_crop.js`、`web/zzj_gallery_favorites.js`
-  - 路由：`/zzj_ghil/*` → `/zzj_gallery/*`
-  - CSS / 消息 / DOM / 属性：`zzj-ghil-*` → `zzj-gallery-*`、`zzjGhil*` → `zzjGallery*`、`zzj_gallery_browser`、`zzj_gallery_selection`
-  - 目录：资产目录 `models/GHIL/` → `models/zzj_gallery/`；上传子目录 `GHIL` / `time_image` → `zzj_gallery` / `zzj_prompt_image`；用户配置目录 `user/zzj_ghil/` → `user/zzj_gallery/`
-- 移除图库界面中的「原始图库」外链（第三方站点）；`web/galleries/` 仅在「版权 · 致谢」弹窗保留原仓库致谢链接。
-- 清理其他残留：`nodes/zzj_load_image.py` 删除 `__ghm-` 文件名后缀兼容分支；`web/zzj_any_exists.js` 删除 `gh_input_type` 旧属性回退；`timeImageManualHeightV4` → `zzjManualHeightV4`；`_timeManual*` → `_zzjManual*`；`window.PORTRAIT_DATA` → `window.ZZJ_PORTRAIT_DATA`；图库收藏 localStorage 键 `portrait-atlas-*` → `zzj-gallery-*`。
-- 源码注释中的第三方项目名/链接全部移除，第三方组件署名统一由 `NOTICE` 承担；`web/zzj_color_widget.js` 的 GPL-3.0 版权头按要求保留。
-- 新增 `tests/test_packaging.py::TestNamingHygiene` 防回归（禁止其他品牌标识出现在代码与页面中）。
-- **不兼容提示**：此前版本保存的工作流中 `zzjGhil*` 属性、`zzj_ghil_selection` 事件、`gh_input_type` 与 `timeImageManualHeightV4` 不再读取，会回退默认值；原有 `models/GHIL/` 数据需改名放到 `models/zzj_gallery/`。
-
 ### 更早的内部维护记录（1.0.0 之前）
 - `zzj_image_loader.py` 的媒体加载依赖改为引用本包内 `_zzj_media_utils`
 - 根 `__init__.py` 补齐 `zzj_safe_handler`、`_safe_dir`、保存节点配套路由，并统一注册全部节点
