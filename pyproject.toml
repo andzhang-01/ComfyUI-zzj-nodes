@@ -17,11 +17,11 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/YOUR_GITHUB/ComfyUI-zzj-nodes"
-"Bug Tracker" = "https://github.com/YOUR_GITHUB/ComfyUI-zzj-nodes/issues"
+Repository = "https://github.com/andzhang-01/ComfyUI-zzj-nodes"
+"Bug Tracker" = "https://github.com/andzhang-01/ComfyUI-zzj-nodes/issues"
 
 [tool.comfy]
 PublisherId = "YOUR_PUBLISHER_ID"  # 在 registry.comfy.org 用 GitHub 账号注册后获得
 DisplayName = "zzj nodes"
-Icon = "https://raw.githubusercontent.com/YOUR_GITHUB/ComfyUI-zzj-nodes/main/icon.png"
+Icon = "https://raw.githubusercontent.com/andzhang-01/ComfyUI-zzj-nodes/main/icon.png"
 requires-comfyui = ">=0.3.60"  # 按实际最低验证版本调整
