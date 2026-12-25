@@ -7,7 +7,7 @@
 - 节点 ID 统一 `Zzj` 前缀；完整可搜索清单见 `zzj节点总览.html`
 - **版本：1.0.0** · 更新记录见 [CHANGELOG.md](CHANGELOG.md) · 许可见 [LICENSE](LICENSE) / [NOTICE](NOTICE)
 
-> **English summary** — `zzj-nodes` is a ComfyUI custom node pack (55 nodes) covering image loading/saving/compare, image & mask scaling/cropping tools, a LoRA manager, Qwen prompt optimizer / text-encode nodes, and logic/slider/math/annotation utilities. Categories: `zzj/*`. Install via ComfyUI Manager / `comfy node install zzj-nodes`, or clone into `ComfyUI/custom_nodes/`. Nodes are Windows-friendly but only the RAM cleanup and native clipboard features are Windows-specific; see the safety notes (section 8) for local-only HTTP routes and the optional runtime pip install used by the Qwen optimizer node.
+> **English summary** — `zzj-nodes` is a ComfyUI custom node pack (55 nodes) covering image loading/saving/compare, image & mask scaling/cropping tools, a LoRA manager, Qwen prompt optimizer / text-encode nodes, and logic/slider/math/annotation utilities. Categories: `zzj/*`. Install via ComfyUI Manager / `comfy node install zzj-nodes`, or clone into `ComfyUI/custom_nodes/`. Nodes are Windows-friendly but only the RAM cleanup and native clipboard features are Windows-specific; see the safety notes (section 7) for local-only HTTP routes and the optional runtime pip install used by the Qwen optimizer node.
 
 ---
 
@@ -234,36 +234,7 @@ WEB_DIRECTORY = "./web"          # 可选：声明前端目录
 
 ---
 
-## 四、目录结构
-
-```
-ComfyUI-zzj-nodes/
-├── __init__.py                 # 节点统一注册 + 保存节点配套路由
-├── zzj_image_library.py        # V3 图库节点 + /zzj_gallery/* 路由
-├── zzj_gallery_catalog.py      # 图库目录/路径/索引辅助
-├── zzj_windows_clipboard.py    # 原生剪贴板工具（图像保存“复制到剪贴板”）
-├── pyproject.toml              # ComfyUI Registry 元数据（name / version / dependencies / PublisherId）
-├── requirements.txt            # 仅必需依赖（psutil / opencv-python-headless / diskcache）
-├── LICENSE                     # MIT（第三方组件许可见 NOTICE）
-├── NOTICE                      # 第三方组件许可与致谢说明
-├── CHANGELOG.md                # 版本更新日志
-├── icon.png                    # 400×400 插件图标（Registry [tool.comfy].Icon）
-├── assets/zzj_theme_icon.png   # 图像加载器兜底占位图
-├── tests/test_packaging.py     # 静态打包/注册/安全校验（CI 运行，不随 Registry 分发）
-├── .github/workflows/          # ci.yml（测试） + publish.yml（打版本发布 Registry）
-├── .gitignore / .comfyignore
-├── zzj节点总览.html            # 可搜索的节点总览页
-├── nodes/
-│   ├── _zzj_common.py          # AnyType / ANY 任意类型占位符（统一收敛）
-│   ├── _zzj_media_utils.py     # 媒体工具（FFmpeg 探测 + 扩展名集合）
-│   └── zzj_*.py                # 各节点后端实现（共 45 个文件）
-├── zzj_resources/              # Qwen 运行库（llama-cpp 运行时 + 内置系统提示词）
-└── web/                        # 前端自定义 UI（32 个 JS = 31 自研 + 1 第三方 pinyin-pro.esm.js，另含 galleries/ 图库子目录）
-```
-
----
-
-## 五、依赖说明
+## 四、依赖说明
 
 | 依赖 | 是否必需 | 说明 |
 | --- | --- | --- |
@@ -278,7 +249,7 @@ ComfyUI-zzj-nodes/
 
 ---
 
-## 六、前端交互说明
+## 五、前端交互说明
 
 自定义前端 UI 已随 `web/` 目录打包，以下节点带完整前端交互界面：
 
@@ -309,7 +280,7 @@ ComfyUI-zzj-nodes/
 
 ---
 
-## 七、已知问题与注意事项
+## 六、已知问题与注意事项
 
 1. **同类节点存在冗余（保留以兼容旧工作流，新工作流按下列推荐选用）**：
    - 保存类：`ZzjImageSave`（标准，含画布预览/右键下载）、`ZzjImageSaveCustom`（自定义目录/文件名），`ZzjImageSaveAdvanced`（自定义路径/格式/DPI/透传）与前两者部分重叠：**新工作流推荐 `ZzjImageSaveCustom` 或 `ZzjImageSaveAdvanced`**。
@@ -324,7 +295,7 @@ ComfyUI-zzj-nodes/
 
 ---
 
-## 八、安全说明与网络行为
+## 七、安全说明与网络行为
 
 **本机同源限制（仅允许 127.0.0.1 / localhost 且 Origin 与 Host 一致的页面调用，否则返回 403）**
 
@@ -347,6 +318,6 @@ ComfyUI-zzj-nodes/
 
 ---
 
-## 九、更新日志
+## 八、更新日志
 
-完整记录见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **1.0.0**（首次以 `pyproject.toml` 元数据对外发布）。
+当前版本 **1.0.0**。
