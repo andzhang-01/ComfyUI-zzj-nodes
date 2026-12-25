@@ -6,7 +6,7 @@
 
 ### 发布与打包
 - 新增 `pyproject.toml`：`name = "zzj-nodes"`、`version = "1.0.0"`、`license = { file = "LICENSE" }`、`[tool.comfy]`（PublisherId / DisplayName / Icon / requires-comfyui）。
-- 新增 `LICENSE`、`NOTICE`、`.gitignore`、`.comfyignore`、`CHANGELOG.md`、`icon.png`、`assets/zzj_theme_icon.png`、`tests/` 与 `.github/workflows/`。
+- 新增 `LICENSE`（GNU GPL-3.0）、`NOTICE`、`.gitignore`、`.comfyignore`、`CHANGELOG.md`、`icon.png`、`assets/zzj_theme_icon.png`、`tests/` 与 `.github/workflows/`。
 - `requirements.txt` 精简为 `psutil`、`opencv-python-headless`、`diskcache`；不再声明 torch / numpy / Pillow / aiohttp；`scipy`、`imageio-ffmpeg`、`llama-cpp-python` 改为可选。
 - V3 节点 `ZzjImageLibrary` 改经 `comfy_entrypoint()` → `ComfyExtension.get_node_list()` 导出，不再放入 `NODE_CLASS_MAPPINGS`；`define_schema` 补 `description`。
 - 图库收藏/随机分类配置迁至 `ComfyUI/user/zzj_gallery/`（旧文件自动迁移，写入失败不再抛异常）。
