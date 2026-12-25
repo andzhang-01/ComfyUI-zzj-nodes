@@ -1,8 +1,8 @@
 # ComfyUI-zzj-nodes · 独立精简包
 
-从「小珠光」「孤海工具箱（GoohaiTools）」「Comfyui-Memory_Cleanup」「lg_tools（LAOGOU）」「孤海图库（Goohai-ImageLibrary-Comfyui）」等插件提取节点，并参考 Time-image 的交互思路独立重写（未拷贝源码），统一改为 `zzj` 标识，整理为可独立安装的精简包。
+面向 ComfyUI 的独立节点包，提供图像读写与对比、图像与遮罩缩放裁剪、LoRA 管理、Qwen 提示词优化与文本编码、图库加载、逻辑开关、滑条、数学表达式与画布注释等节点，统一使用 `zzj` 标识，可独立安装。
 
-- **后端节点总数：55**（54 经典 + 1 V3 图库；其中 6 个为 Time-image 交互思路独立重写）
+- **后端节点总数：55**（54 经典 + 1 V3 图库）
 - **分类数：9**
 - 节点 ID 统一 `Zzj` 前缀；完整可搜索清单见 `zzj节点总览.html`
 - **版本：1.0.0** · 更新记录见 [CHANGELOG.md](CHANGELOG.md) · 许可见 [LICENSE](LICENSE) / [NOTICE](NOTICE)
@@ -240,12 +240,12 @@ WEB_DIRECTORY = "./web"          # 可选：声明前端目录
 ComfyUI-zzj-nodes/
 ├── __init__.py                 # 节点统一注册 + 保存节点配套路由
 ├── zzj_image_library.py        # V3 图库节点 + /zzj_gallery/* 路由
-├── zzj_gallery_catalog.py         # 图库目录/路径/索引辅助
+├── zzj_gallery_catalog.py      # 图库目录/路径/索引辅助
 ├── zzj_windows_clipboard.py    # 原生剪贴板工具（图像保存“复制到剪贴板”）
 ├── pyproject.toml              # ComfyUI Registry 元数据（name / version / dependencies / PublisherId）
 ├── requirements.txt            # 仅必需依赖（psutil / opencv-python-headless / diskcache）
-├── LICENSE                     # MIT（需先确认上游插件许可兼容性，见 NOTICE）
-├── NOTICE                      # 第三方组件与来源说明
+├── LICENSE                     # MIT（第三方组件许可见 NOTICE）
+├── NOTICE                      # 第三方组件许可与致谢说明
 ├── CHANGELOG.md                # 版本更新日志
 ├── icon.png                    # 400×400 插件图标（Registry [tool.comfy].Icon）
 ├── assets/zzj_theme_icon.png   # 图像加载器兜底占位图
@@ -280,7 +280,7 @@ ComfyUI-zzj-nodes/
 
 ## 六、前端交互说明
 
-自定义前端 UI 已随 `web/` 目录提取，以下节点带完整前端交互界面：
+自定义前端 UI 已随 `web/` 目录打包，以下节点带完整前端交互界面：
 
 - `ZzjImageSave` / `ZzjImageSaveCustom` → `web/zzj_image_save.js`（`ZzjImageSaveAdvanced` 使用原生控件，无专属前端）
 - `ZzjImageCompare` / `ZzjImageCompareCustom` → `web/zzj_image_compare.js`
@@ -304,7 +304,7 @@ ComfyUI-zzj-nodes/
 
 退化为 ComfyUI 默认控件的节点（后端逻辑完整，不影响使用）：
 
-- `ZzjImageLoader` —— 前端深度依赖未提取的姿势库/媒体库生态，保持默认控件
+- `ZzjImageLoader` —— 前端依赖较重的姿势库/媒体库生态未随包提供，保持默认控件
 - `ZzjImageSize` / `ZzjImageScaleByAspectRatioV2` / `ZzjBoolNot` —— 本就无专门前端
 
 ---
@@ -319,7 +319,7 @@ ComfyUI-zzj-nodes/
 2. **已移出注册表的节点**：
    - `ZzjWanLoraManager`（原标记 `DEPRECATED = True`）——源文件保留在 `nodes/zzj_lora_manager.py`，新工作流请使用 `ZzjLoraManager`。
    - `ZzjSaveImageJPG`——与 `ZzjImageSave` 功能重叠且路径处理有缺陷（硬编码相对 `output` 目录、`cls` 形参误写），已从注册表移除；源文件保留在 `nodes/zzj_save_image_jpg.py`，需要时可自行改回注册行。
-3. **功能不全（可接受，已在文档标注）**：`ZzjImageLoader` 无前端；`ZzjImageSave` 的「浏览媒体库」界面未随包提取；`ZzjFloatSlider` / `ZzjFloatSlider02` 无 int/float 切换。
+3. **功能不全（可接受，已在文档标注）**：`ZzjImageLoader` 无前端；`ZzjImageSave` 的「浏览媒体库」界面未随包提供；`ZzjFloatSlider` / `ZzjFloatSlider02` 无 int/float 切换。
 4. **元数据**：全部 54 个经典节点均有 `DESCRIPTION`，V3 节点 `ZzjImageLibrary` 在 `define_schema` 中带 `description`；完整说明另见 `zzj节点总览.html`。
 
 ---
