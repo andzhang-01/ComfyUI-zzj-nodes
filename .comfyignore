@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 favorites.json
 random_categories.json
+
+# 仅供仓库/CI 使用，不随 Registry 归档分发
+tests/
+.github/

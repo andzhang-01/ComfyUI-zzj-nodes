@@ -2,9 +2,12 @@
 
 从「小珠光」「孤海工具箱（GoohaiTools）」「Comfyui-Memory_Cleanup」「lg_tools（LAOGOU）」「孤海图库（Goohai-ImageLibrary-Comfyui）」等插件提取节点，并参考 Time-image 的交互思路独立重写（未拷贝源码），统一改为 `zzj` 标识，整理为可独立安装的精简包。
 
-- **后端节点总数：55**（48 经典 + 6 Time-image 参考 + 1 V3 图库）
+- **后端节点总数：55**（54 经典 + 1 V3 图库；其中 6 个为 Time-image 交互思路独立重写）
 - **分类数：9**
 - 节点 ID 统一 `Zzj` 前缀；完整可搜索清单见 `zzj节点总览.html`
+- **版本：1.0.0** · 更新记录见 [CHANGELOG.md](CHANGELOG.md) · 许可见 [LICENSE](LICENSE) / [NOTICE](NOTICE)
+
+> **English summary** — `zzj-nodes` is a ComfyUI custom node pack (55 nodes) covering image loading/saving/compare, image & mask scaling/cropping tools, a LoRA manager, Qwen prompt optimizer / text-encode nodes, and logic/slider/math/annotation utilities. Categories: `zzj/*`. Install via ComfyUI Manager / `comfy node install zzj-nodes`, or clone into `ComfyUI/custom_nodes/`. Nodes are Windows-friendly but only the RAM cleanup and native clipboard features are Windows-specific; see the safety notes (section 8) for local-only HTTP routes and the optional runtime pip install used by the Qwen optimizer node.
 
 ---
 
@@ -243,6 +246,11 @@ ComfyUI-zzj-nodes/
 ├── requirements.txt            # 仅必需依赖（psutil / opencv-python-headless / diskcache）
 ├── LICENSE                     # MIT（需先确认上游插件许可兼容性，见 NOTICE）
 ├── NOTICE                      # 第三方组件与来源说明
+├── CHANGELOG.md                # 版本更新日志
+├── icon.png                    # 400×400 插件图标（Registry [tool.comfy].Icon）
+├── assets/zzj_theme_icon.png   # 图像加载器兜底占位图
+├── tests/test_packaging.py     # 静态打包/注册/安全校验（CI 运行，不随 Registry 分发）
+├── .github/workflows/          # ci.yml（测试） + publish.yml（打版本发布 Registry）
 ├── .gitignore / .comfyignore
 ├── zzj节点总览.html            # 可搜索的节点总览页
 ├── nodes/
@@ -312,22 +320,33 @@ ComfyUI-zzj-nodes/
    - `ZzjWanLoraManager`（原标记 `DEPRECATED = True`）——源文件保留在 `nodes/zzj_lora_manager.py`，新工作流请使用 `ZzjLoraManager`。
    - `ZzjSaveImageJPG`——与 `ZzjImageSave` 功能重叠且路径处理有缺陷（硬编码相对 `output` 目录、`cls` 形参误写），已从注册表移除；源文件保留在 `nodes/zzj_save_image_jpg.py`，需要时可自行改回注册行。
 3. **功能不全（可接受，已在文档标注）**：`ZzjImageLoader` 无前端；`ZzjImageSave` 的「浏览媒体库」界面未随包提取；`ZzjFloatSlider` / `ZzjFloatSlider02` 无 int/float 切换。
-4. **可选元数据**：除 V3 节点 `ZzjImageLibrary` 使用 `define_schema`（无 `DESCRIPTION` 字段）外，其余节点均已补 `DESCRIPTION`；完整说明另见 `zzj节点总览.html`。
+4. **元数据**：全部 54 个经典节点均有 `DESCRIPTION`，V3 节点 `ZzjImageLibrary` 在 `define_schema` 中带 `description`；完整说明另见 `zzj节点总览.html`。
 
 ---
 
-## 八、内部实现与维护记录
+## 八、安全说明与网络行为
 
-- `zzj_image_loader.py` 的媒体加载依赖已改为引用本包内 `_zzj_media_utils`
-- 根 `__init__.py` 已补齐 `zzj_safe_handler`、`_safe_dir` 及保存节点配套路由，并统一注册全部节点
-- `ZzjImageLibrary`（V3 节点）通过手动挂入 `NODE_CLASS_MAPPINGS` 注册，路由前缀 `/zzj_ghil/`
-- `AnyType` 已统一收敛到 `nodes/_zzj_common.py`；删除 33 个节点文件的本地 mappings、云同步死代码 `zzj_cloud_store.js`
-- 删除与 `ZzjBigDisplay` 重复的 `ZzjDisplayAny`、无用节点 `ZzjTitle`
-- `ZzjMultiImageCompare` 由「多图输入 + 拼接输出」改为「单输入末端显示节点」（原生预览，无计算输出）
-- `ZzjMultiImageCompare` 前端新增节点内「图像显示区」（运行后读取原生预览，未运行/未连接时显示占位提示）
-- `ZzjMultiImageLayout` 的「说明文字」由 12 个独立输入框改为**单个多行框**（每行对应一张图、留空自动编号），避免节点无限长高
-- 删除 `ZzjCanvasCompare`（图像对比·免运行）；`ZzjBigDisplay` 前端精简为标题 + A/B 端口 + 点击切换文本显示
-- `ZzjPromptImageResolution` 的「限制图像最大边 / 对齐倍数」已解耦「启用图片」
-- Time-image 的 6 个节点均为参考交互思路的独立重写，未拷贝原插件源码
+**本机同源限制（仅允许 127.0.0.1 / localhost 且 Origin 与 Host 一致的页面调用，否则返回 403）**
 
-> 注：部分内容由豆包 AI 生成。
+| 路由 | 作用 |
+| --- | --- |
+| `POST /zzj_list_dirs` | 枚举本机目录（保存节点的目录选择器） |
+| `POST /zzj_mkdir` | 在指定已存在目录下新建子目录 |
+| `POST /zzj_quick_dirs` | 返回桌面/文档/下载/磁盘等快捷目录 |
+| `POST /zzj_save_real` | 把当前批次原图写入 ComfyUI temp 目录（随机文件名） |
+| `POST /zzj_qwen/prompt_optimizer/install_llama` | 触发 llama-cpp-python 依赖安装（另需 body 中 `confirm: true`） |
+
+调用时需用 `URL` 访问 ComfyUI（本机 `http://127.0.0.1:端口` 或 `http://localhost:端口`）。如果通过 `--listen 0.0.0.0`、反代或内网穿透从其它机器访问，上述接口（保存节点「浏览文件夹 / 新建文件夹 / 下载原图」与 Qwen 节点「一键安装」按钮）会返回 403，其余节点与正常生成不受影响。
+
+**运行时联网与安装**
+
+- 除下方 Qwen 节点外，插件不会主动联网；`ZzjImageLibrary` 仅读取本地 `models/GHIL/`，界面中的「原始图库」按钮是浏览器跳转到外部站点（`ai-costume-gallery.pages.dev`）。
+- `ZzjQwenImagePromptOptimizer` 的「一键安装」在用户确认后：请求 `api.github.com` 查询 `JamePeng/llama-cpp-python` 的 releases，选匹配当前系统 / Python / CUDA 的 wheel，然后执行 `python -m pip install --force-reinstall --no-deps diskcache <wheel_url>`。**下载内容未做哈希校验**；如不希望节点触发安装，可手动安装 `llama-cpp-python` 与 `diskcache`，不要点该按钮。
+- 媒体加载（视频/音频）会调用本机 `ffmpeg / ffprobe`（PATH 或 ComfyUI 自带位置，或 `imageio-ffmpeg` 提供的二进制）；媒体库上传接口只写入用户选择的媒体库目录并限制大小。
+- 本插件不包含遥测、统计上报或自动更新机制。
+
+---
+
+## 九、更新日志
+
+完整记录见 [CHANGELOG.md](CHANGELOG.md)。当前版本 **1.0.0**（首次以 `pyproject.toml` 元数据对外发布）。

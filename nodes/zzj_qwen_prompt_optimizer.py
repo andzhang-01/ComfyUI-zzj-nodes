@@ -207,6 +207,9 @@ async def qwen_image_llama_status(_request):
 
 @routes.post("/zzj_qwen/prompt_optimizer/install_llama")
 async def qwen_image_install_llama(request):
+    from ..zzj_windows_clipboard import is_local_clipboard_request
+    if not is_local_clipboard_request(request):
+        return web.json_response({"success": False, "message": "安装接口仅允许本机同源访问"}, status=403)
     try:
         payload = await request.json()
     except Exception:

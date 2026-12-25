@@ -1,34 +1,12 @@
 # -*- coding: utf-8 -*-
 """
 ComfyUI-zzj-nodes · 独立精简包
-从「小珠光」「孤海工具箱（GoohaiTools）」「Comfyui-Memory_Cleanup」「lg_tools（LAOGOU）」四个插件中提取 50 个经典节点，并从「孤海图库（Goohai-ImageLibrary-Comfyui）」提取 1 个 V3 节点（ZzjImageLibrary），统一改名为 zzj 标识，独立安装即可用。
 
-小珠光来源（13 个）：
-  图片类：ZzjImageLoader / ZzjImageSave / ZzjImageSaveCustom / ZzjImageCompare
-          ZzjImageCompareCustom / ZzjImageSize / ZzjImageScaleByAspectRatioV2 / ZzjBigDisplay
-  逻辑：ZzjSelector / ZzjBooleanSelector / ZzjBoolNot
-  模型/其他：ZzjLoraManager
+共注册 55 个节点（54 个经典节点 + 1 个 V3 节点 ZzjImageLibrary），统一使用 zzj 标识：
+  - 经典节点：根 __init__.py 的 NODE_CLASS_MAPPINGS / NODE_DISPLAY_NAME_MAPPINGS
+  - V3 节点：zzj_image_library.py 的 ZzjImageLibraryExtension（经 comfy_entrypoint 导出）
 
-孤海工具箱来源（33 个）：
-  图片类：ZzjLoadImage / ZzjLoadBatchImage / ZzjImageSaveAdvanced
-          ZzjImageScaleV2 / ZzjLongShortEdge / ZzjImageScaleRange / ZzjImageScalePixel / ZzjRatioResolution
-  逻辑：ZzjBoolSwitch / ZzjAnySwitch / ZzjAnyExists / ZzjRouteBlocker / ZzjIgnoreGroups
-  数值：ZzjUniversalSlider / ZzjMathExpression / ZzjFloatSlider / ZzjFloatSlider02
-  遮罩：ZzjMaskAnalysis / ZzjMaskDetect / ZzjMaskCrop / ZzjMaskCropV2 / ZzjCropRestore
-        ZzjMaskAlign / ZzjMaskCenterAlign / ZzjMaskRatio / ZzjMaskBlend / ZzjMaskGrowthBlur
-        ZzjMaskCornerFixer / ZzjMaskTopExpansion
-  Qwen：ZzjQwenImagePromptOptimizer / ZzjTextEncodeQwenImage21 / ZzjRestoreQwenImage21
-
-孤海图库来源（1 个）：ZzjImageLibrary（V3 节点，zzj加载图库）
-
-内存清理来源（2 个）：ZzjVRAMCleanup（zzj显存清理）/ ZzjRAMCleanup（zzj内存清理）
-
-lg_tools 来源（2 个）：ZzjLazySwitch1way（zzj惰性开关）/ ZzjLazySwitch2way（zzj惰性开关双路）
-
-Time-image 参考（6 个，交互思路参考、独立重写）：
-  ZzjPromptImageResolution（zzj提示词+图像+分辨率）/ ZzjMultiImageCompare（zzj多图对比）
-  ZzjMultiImageLayout（zzj多图排版）/ ZzjNullSafeBatch（zzj空值安全批量图像）
-  ZzjTextLabel（zzj文字标签）/ ZzjPinNote（zzj小红点注释）
+节点来源与许可见 README.md / NOTICE / CHANGELOG.md；完整清单见 zzj节点总览.html。
 """
 
 import os
@@ -63,6 +41,12 @@ except Exception as _e:  # 自检失败绝不能影响插件加载
     print(f"[zzj节点] 可选依赖自检跳过：{_e}")
 
 # ============ 通用工具：路由安全装饰器 ============
+
+
+def _zzj_require_local(request):
+    """仅允许本机回环地址 + 同源 Origin 的请求（防止 ComfyUI 对外暴露时被远端调用）。"""
+    from .zzj_windows_clipboard import is_local_clipboard_request
+    return is_local_clipboard_request(request)
 
 
 def zzj_safe_handler(fn):
@@ -216,6 +200,8 @@ async def zzj_copy_image_clipboard(request):
 @routes.post("/zzj_save_real")
 @zzj_safe_handler
 async def zzj_save_real(request):
+    if not _zzj_require_local(request):
+        return web.json_response({"error": "该接口仅允许本机同源访问"}, status=403)
     try:
         data = await request.json()
     except Exception:
@@ -268,6 +254,8 @@ async def zzj_save_real(request):
 @routes.post("/zzj_list_dirs")
 @zzj_safe_handler
 async def zzj_list_dirs(request):
+    if not _zzj_require_local(request):
+        return web.json_response({"error": "该接口仅允许本机同源访问"}, status=403)
     try:
         data = await request.json()
     except Exception:
@@ -344,6 +332,8 @@ async def zzj_list_dirs(request):
 @routes.post("/zzj_mkdir")
 @zzj_safe_handler
 async def zzj_mkdir(request):
+    if not _zzj_require_local(request):
+        return web.json_response({"error": "该接口仅允许本机同源访问"}, status=403)
     try:
         data = await request.json()
     except Exception:
@@ -372,6 +362,8 @@ async def zzj_mkdir(request):
 @routes.post("/zzj_quick_dirs")
 @zzj_safe_handler
 async def zzj_quick_dirs(request):
+    if not _zzj_require_local(request):
+        return web.json_response({"error": "该接口仅允许本机同源访问"}, status=403)
     items = []
     drives = []
 
