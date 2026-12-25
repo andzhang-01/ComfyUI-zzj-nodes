@@ -117,6 +117,27 @@ class TestLocalOnlySecurity(unittest.TestCase):
         for path in (ROOT / "nodes").glob("*.py"):
             self.assertNotIn("sys.path.insert", path.read_text(encoding="utf-8"), path.name)
 
+    def test_local_request_checker(self):
+        import importlib.util
+        import types
+
+        spec = importlib.util.spec_from_file_location("zzj_clipboard", ROOT / "zzj_windows_clipboard.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        def req(remote, host, origin):
+            return types.SimpleNamespace(
+                remote=remote, host=host, headers={"Origin": origin} if origin else {}
+            )
+
+        check = module.is_local_clipboard_request
+        self.assertTrue(check(req("127.0.0.1", "127.0.0.1:8188", "http://127.0.0.1:8188")))
+        self.assertTrue(check(req("127.0.0.1", "localhost:8188", "http://localhost:8188")))
+        self.assertFalse(check(req("192.168.1.9", "192.168.1.5:8188", "http://192.168.1.5:8188")))
+        self.assertFalse(check(req("127.0.0.1", "127.0.0.1:8188", "http://evil.example")))
+        self.assertFalse(check(req("127.0.0.1", "127.0.0.1:8188", "")))
+        self.assertFalse(check(req("127.0.0.1", "evil.example:8188", "http://evil.example:8188")))
+
 
 if __name__ == "__main__":
     unittest.main()
