@@ -17,7 +17,7 @@
 
 - 在 ComfyUI Manager 中搜索 `zzj nodes`，或在终端执行 `comfy node install zzj-nodes`。
 - 该方式会自动安装 `requirements.txt` 中的依赖，并支持后续更新检测。
-- 需要 ComfyUI 版本满足 `pyproject.toml` 中 `requires-comfyui` 的要求（含 `comfy_api.latest` 的较新版本，V3 图库节点才能注册）。
+- 需要 ComfyUI 版本满足 `pyproject.toml` 中 `requires-comfyui` 的要求（V3 图库节点依赖其中的 `comfy_api.latest`）。
 
 ### 方式 A：直接复制（绿色安装）
 
@@ -154,7 +154,7 @@ WEB_DIRECTORY = "./web"          # 可选：声明前端目录
 | `ZzjMultiImageCompare` | zzj多图对比 |
 | `ZzjMultiImageLayout` | zzj多图排版 |
 | `ZzjNullSafeBatch` | zzj空值安全批量图像 |
-| `ZzjImageLibrary` | zzj加载图库（V3） |
+| `ZzjImageLibrary` | zzj加载图库 |
 
 ### zzj/遮罩（12）
 

@@ -2,9 +2,12 @@
 """
 ComfyUI-zzj-nodes · 独立精简包
 
-共注册 55 个节点（54 个经典节点 + 1 个 V3 节点 ZzjImageLibrary），统一使用 zzj 标识：
-  - 经典节点：根 __init__.py 的 NODE_CLASS_MAPPINGS / NODE_DISPLAY_NAME_MAPPINGS
-  - V3 节点：zzj_image_library.py 的 ZzjImageLibraryExtension（经 comfy_entrypoint 导出）
+共注册 55 个节点（54 个经典节点 + 1 个 V3 节点 ZzjImageLibrary），统一使用 zzj 标识，
+全部经根 __init__.py 的 NODE_CLASS_MAPPINGS / NODE_DISPLAY_NAME_MAPPINGS 注册：
+  - 经典节点：V1 节点类（INPUT_TYPES / FUNCTION 等）
+  - V3 节点：IO.ComfyNode 子类 ZzjImageLibrary（ComfyUI 执行层对 _ComfyNodeInternal 子类自动走 define_schema 路径）
+注意：根模块已有 NODE_CLASS_MAPPINGS 时，ComfyUI 加载器按 V1 分支注册并直接返回，
+      不会调用 comfy_entrypoint，因此本包不导出 comfy_entrypoint。
 
 节点来源与许可见 README.md / NOTICE / CHANGELOG.md；完整清单见 zzj节点总览.html。
 """
@@ -145,7 +148,7 @@ from .nodes.zzj_ignore_groups import ZzjIgnoreGroups  # noqa: E402
 from .nodes.zzj_universal_slider import ZzjUniversalSlider  # noqa: E402
 from .nodes.zzj_math_expression import ZzjMathExpression  # noqa: E402
 from .nodes.zzj_float_slider import ZzjFloatSlider, ZzjFloatSlider02  # noqa: E402
-from .zzj_image_library import ZzjImageLibrary, ZzjImageLibraryExtension  # noqa: E402  # V3 图库节点，经 comfy_entrypoint 导出
+from .zzj_image_library import ZzjImageLibrary  # noqa: E402  # V3 图库节点（经 NODE_CLASS_MAPPINGS 注册）
 from .nodes.zzj_mask_analysis import ZzjMaskAnalysis  # noqa: E402
 from .nodes.zzj_mask_detect import ZzjMaskDetect  # noqa: E402
 from .nodes.zzj_mask_crop import ZzjMaskCrop  # noqa: E402
@@ -445,6 +448,7 @@ NODE_CLASS_MAPPINGS = {
     "ZzjMathExpression": ZzjMathExpression,
     "ZzjFloatSlider": ZzjFloatSlider,
     "ZzjFloatSlider02": ZzjFloatSlider02,
+    "ZzjImageLibrary": ZzjImageLibrary,
     "ZzjMaskAnalysis": ZzjMaskAnalysis,
     "ZzjMaskDetect": ZzjMaskDetect,
     "ZzjMaskCrop": ZzjMaskCrop,
@@ -502,6 +506,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "ZzjMathExpression": "zzj数学运算",
     "ZzjFloatSlider": "zzj浮点滑条",
     "ZzjFloatSlider02": "zzj浮点滑条 0-2",
+    "ZzjImageLibrary": "zzj加载图库",
     "ZzjMaskAnalysis": "zzj遮罩分析",
     "ZzjMaskDetect": "zzj遮罩检测",
     "ZzjMaskCrop": "zzj遮罩裁剪",
@@ -531,11 +536,9 @@ NODE_DISPLAY_NAME_MAPPINGS = {
 
 WEB_DIRECTORY = "./web"  # 已随包提取前端自定义 UI（ImageLoader 前端除外，详见 README.md）
 
-# V3 节点 ZzjImageLibrary 按官方规范经 comfy_entrypoint 导出，不放入 NODE_CLASS_MAPPINGS；
-# 旧版 ComfyUI（无 comfy_api.latest）没有该入口，节点自然不注册。
-if ZzjImageLibraryExtension is not None:
-    async def comfy_entrypoint():
-        return ZzjImageLibraryExtension()
-
+# 说明：ComfyUI 的 load_custom_node() 会先检查 NODE_CLASS_MAPPINGS，存在时按 V1 注册并直接 return，
+# 不会再调用 comfy_entrypoint（官方 nodes.py 里两者是 if / elif 关系）。
+# 因此 ZzjImageLibrary 必须放在 NODE_CLASS_MAPPINGS 中注册：执行层会对 IO.ComfyNode 子类
+# 自动走 V3 的 define_schema / validate_inputs / fingerprint_inputs 路径。
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]

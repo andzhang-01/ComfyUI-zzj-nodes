@@ -21,8 +21,6 @@ try:
 except Exception:  # 老版本 ComfyUI 无 comfy_api.latest：占位，保证整包导入不失败
     IO = None
 
-_HAS_COMFY_IO = IO is not None  # 仅在真实 IO 模块存在时导出 V3 扩展
-
 if IO is None:
     class _ZZJMissingIO:
         class ComfyNode:
@@ -406,14 +404,6 @@ async def ui_route(request):
     return web.FileResponse(path, headers={"Cache-Control": "no-cache"})
 
 
-# ============ V3 节点导出 ============
-# 官方 V3 规范：节点须经 comfy_entrypoint() -> ComfyExtension.get_node_list() 导出，
-# 不能放进 NODE_CLASS_MAPPINGS（那是 V1 节点的导出方式）。
-if _HAS_COMFY_IO:
-    from comfy_api.latest import ComfyExtension
-
-    class ZzjImageLibraryExtension(ComfyExtension):
-        async def get_node_list(self):
-            return [ZzjImageLibrary]
-else:
-    ZzjImageLibraryExtension = None
+# 注册方式：ZzjImageLibrary 作为 IO.ComfyNode 子类由根 __init__.py 放入 NODE_CLASS_MAPPINGS。
+# ComfyUI 的 load_custom_node() 中 NODE_CLASS_MAPPINGS 与 comfy_entrypoint 是 if / elif 关系，
+# 本包已有经典节点，必须走 NODE_CLASS_MAPPINGS；执行层会按 _ComfyNodeInternal 走 V3 路径。

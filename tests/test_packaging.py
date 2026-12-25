@@ -75,18 +75,22 @@ class TestNodeRegistration(unittest.TestCase):
     def test_classic_mappings_consistent(self):
         class_keys = self.maps["NODE_CLASS_MAPPINGS"]
         display_keys = self.maps["NODE_DISPLAY_NAME_MAPPINGS"]
-        self.assertEqual(len(class_keys), 54)
+        self.assertEqual(len(class_keys), 55)
         self.assertEqual(set(class_keys), set(display_keys))
         self.assertEqual(len(set(class_keys)), len(class_keys))
-        self.assertNotIn("ZzjImageLibrary", class_keys)
+        self.assertIn("ZzjImageLibrary", class_keys)
         self.assertNotIn("ZzjWanLoraManager", class_keys)
         self.assertNotIn("ZzjSaveImageJPG", class_keys)
 
-    def test_v3_entrypoint_export(self):
-        self.assertIn("async def comfy_entrypoint", self.init_src)
-        self.assertIn("ZzjImageLibraryExtension", self.init_src)
-        self.assertIn("ZzjImageLibraryExtension(ComfyExtension)", self.lib_src)
-        self.assertIn("async def get_node_list", self.lib_src)
+    def test_v3_node_goes_through_mappings(self):
+        # ComfyUI load_custom_node(): NODE_CLASS_MAPPINGS 与 comfy_entrypoint 是 if / elif 关系，
+        # 根模块存在 mappings 时不会再调用 entrypoint；因此 V3 图库节点必须放进 NODE_CLASS_MAPPINGS，
+        # 由执行层按 _ComfyNodeInternal 走 define_schema 路径。
+        self.assertNotIn("def comfy_entrypoint", self.init_src)
+        self.assertNotIn("ZzjImageLibraryExtension", self.init_src + self.lib_src)
+        self.assertIn("ZzjImageLibrary", self.maps["NODE_CLASS_MAPPINGS"])
+        self.assertIn("class ZzjImageLibrary(IO.ComfyNode)", self.lib_src)
+        self.assertIn("def define_schema", self.lib_src)
         self.assertIn("description=", self.lib_src)
 
     def test_required_files(self):
