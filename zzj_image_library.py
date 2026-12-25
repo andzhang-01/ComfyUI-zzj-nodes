@@ -35,7 +35,7 @@ if IO is None:
 
     IO = _ZZJMissingIO()
 
-from .zzj_ghil_catalog import TYPES, asset, image_prompt, library_path, navigate, records, selected_path
+from .zzj_gallery_catalog import TYPES, asset, image_prompt, library_path, navigate, records, selected_path
 
 ROOT = Path(__file__).resolve().parent
 
@@ -45,7 +45,7 @@ def _config_dir():
     try:
         get_user_dir = getattr(folder_paths, "get_user_directory", None)
         if callable(get_user_dir):
-            directory = Path(get_user_dir()) / "zzj_ghil"
+            directory = Path(get_user_dir()) / "zzj_gallery"
             directory.mkdir(parents=True, exist_ok=True)
             for filename in ("random_categories.json", "favorites.json"):
                 old, new = ROOT / filename, directory / filename
@@ -163,7 +163,7 @@ class ZzjImageLibrary(IO.ComfyNode):
             node_id="ZzjImageLibrary",
             display_name="zzj加载图库",
             category="zzj/图片",
-            description="从本地 GHIL 图库（models/GHIL）选择服装/姿势/发型/人像或上传图片，返回图像与对应提示词；需自备 GHIL 数据。",
+            description="从本地 zzj 图库（models/zzj_gallery）选择服装/姿势/发型/人像或上传图片，返回图像与对应提示词；需自备图库数据。",
             inputs=[
                 IO.Combo.Input("image_type", display_name="类型", options=["无", "服装", "姿势", "发型", "人像", "上传"], default="服装", socketless=True),
                 IO.Boolean.Input("randomize", display_name="随机", default=False, optional=True, socketless=True),
@@ -200,7 +200,7 @@ class ZzjImageLibrary(IO.ComfyNode):
     @classmethod
     def execute(cls, image_type, image, randomize=False, random_categories="", crop=""):
         if image_type == "无":
-            return IO.NodeOutput(None, "", ui={"zzj_ghil_selection": [{"type": "无", "id": ""}]})
+            return IO.NodeOutput(None, "", ui={"zzj_gallery_selection": [{"type": "无", "id": ""}]})
         if randomize and image_type in TYPES:
             try:
                 settings = json.loads(random_categories or "{}")
@@ -219,7 +219,7 @@ class ZzjImageLibrary(IO.ComfyNode):
             excluded = sync_random_categories(TYPES[image_type])
             image = navigate(image_type, "", "random" if randomize else "next", excluded)
             path = selected_path(image_type, image)
-        ui = {"zzj_ghil_selection": [{"type": image_type, "id": image}]}
+        ui = {"zzj_gallery_selection": [{"type": image_type, "id": image}]}
         if image_type == "上传":
             output, _ = nodes.LoadImage().load_image(image)
             bounds = crop_bounds(crop, image_type, image, output.shape[2], output.shape[1])
@@ -260,13 +260,13 @@ def _zzj_routes():
 routes = _zzj_routes()
 
 
-@routes.get("/zzj_ghil/ui/zzj_ghil_favorites.js")
+@routes.get("/zzj_gallery/ui/zzj_gallery_favorites.js")
 async def favorites_script_route(request):
-    return web.FileResponse(ROOT / "web" / "zzj_ghil_favorites.js", headers={"Cache-Control": "no-cache"})
+    return web.FileResponse(ROOT / "web" / "zzj_gallery_favorites.js", headers={"Cache-Control": "no-cache"})
 
 
-@routes.get("/zzj_ghil/{kind}/favorites")
-@routes.post("/zzj_ghil/{kind}/favorites")
+@routes.get("/zzj_gallery/{kind}/favorites")
+@routes.post("/zzj_gallery/{kind}/favorites")
 async def favorites_route(request):
     kind = request.match_info["kind"]
     if kind not in TYPES.values():
@@ -287,8 +287,8 @@ async def favorites_route(request):
         return web.json_response({"error": f"收藏配置读写失败：{exc}"}, status=503)
 
 
-@routes.get("/zzj_ghil/{kind}/random-categories")
-@routes.post("/zzj_ghil/{kind}/random-categories")
+@routes.get("/zzj_gallery/{kind}/random-categories")
+@routes.post("/zzj_gallery/{kind}/random-categories")
 async def random_categories_route(request):
     kind = request.match_info["kind"]
     if kind not in TYPES.values():
@@ -307,7 +307,7 @@ async def random_categories_route(request):
         return web.json_response({"error": f"随机分类配置读写失败：{exc}"}, status=503)
 
 
-@routes.get("/zzj_ghil/{kind}/catalog")
+@routes.get("/zzj_gallery/{kind}/catalog")
 async def catalog_route(request):
     try:
         kind = request.match_info["kind"]
@@ -319,7 +319,7 @@ async def catalog_route(request):
         return web.json_response({"error": str(exc)}, status=503)
 
 
-@routes.get("/zzj_ghil/{kind}/assets/{relative:.+}")
+@routes.get("/zzj_gallery/{kind}/assets/{relative:.+}")
 async def asset_route(request):
     try:
         path = await asyncio.to_thread(asset, request.match_info["kind"], request.match_info["relative"])
@@ -328,7 +328,7 @@ async def asset_route(request):
         raise web.HTTPNotFound()
 
 
-@routes.get("/zzj_ghil/{kind:hair|portrait}/data.js")
+@routes.get("/zzj_gallery/{kind:hair|portrait}/data.js")
 async def portrait_data_route(request):
     try:
         kind = request.match_info["kind"]
@@ -337,12 +337,12 @@ async def portrait_data_route(request):
                      thumb="assets/" + quote(row["thumb"], safe="/") + ("?v=" + row["version"] if row.get("custom") else ""),
                      preview="assets/" + quote(row.get("preview", row["thumb"]), safe="/") + ("?v=" + row["version"] if row.get("custom") else "")) for row in records(kind)]
         payload = json.dumps({"records": rows}, ensure_ascii=False)
-        return web.Response(text="window.PORTRAIT_DATA = " + payload + ";", content_type="application/javascript", headers={"Cache-Control": "no-cache"})
+        return web.Response(text="window.ZZJ_PORTRAIT_DATA = " + payload + ";", content_type="application/javascript", headers={"Cache-Control": "no-cache"})
     except (ValueError, FileNotFoundError) as exc:
         return web.Response(text=str(exc), status=503)
 
 
-@routes.get("/zzj_ghil/selection")
+@routes.get("/zzj_gallery/selection")
 async def selection_route(request):
     try:
         image_type = request.query.get("type", "服装")
@@ -355,12 +355,12 @@ async def selection_route(request):
         kind = TYPES[image_type]
         row = next(row for row in records(kind) if row["id"] == image)
         relative = row["full" if kind in ("hair", "portrait") else "原图"]
-        return web.json_response({"name": row.get("title", row.get("姿势名称", image)), "url": f"/zzj_ghil/{kind}/assets/" + quote(relative, safe="/") + ("?v=" + row["version"] if row.get("custom") else "")})
+        return web.json_response({"name": row.get("title", row.get("姿势名称", image)), "url": f"/zzj_gallery/{kind}/assets/" + quote(relative, safe="/") + ("?v=" + row["version"] if row.get("custom") else "")})
     except (ValueError, FileNotFoundError) as exc:
         return web.json_response({"error": str(exc)}, status=404)
 
 
-@routes.get("/zzj_ghil/navigate")
+@routes.get("/zzj_gallery/navigate")
 async def navigate_route(request):
     try:
         image_type = request.query.get("type", "")
@@ -371,7 +371,7 @@ async def navigate_route(request):
         return web.json_response({"error": str(exc)}, status=400)
 
 
-@routes.get("/zzj_ghil/{kind}/gallery")
+@routes.get("/zzj_gallery/{kind}/gallery")
 async def gallery_route(request):
     kind = request.match_info["kind"]
     if kind not in TYPES.values():
@@ -379,7 +379,7 @@ async def gallery_route(request):
     return web.FileResponse(ROOT / "web" / "galleries" / ("hair" if kind == "portrait" else kind) / "gallery.html", headers={"Cache-Control": "no-cache"})
 
 
-@routes.get("/zzj_ghil/costume/README.md")
+@routes.get("/zzj_gallery/costume/README.md")
 async def costume_readme_route(request):
     try:
         path = library_path("costume", "README.md")
@@ -388,7 +388,7 @@ async def costume_readme_route(request):
         raise web.HTTPNotFound()
 
 
-@routes.get("/zzj_ghil/{kind}/ui/{filename}")
+@routes.get("/zzj_gallery/{kind}/ui/{filename}")
 async def ui_route(request):
     kind, filename = request.match_info["kind"], request.match_info["filename"]
     assets = {

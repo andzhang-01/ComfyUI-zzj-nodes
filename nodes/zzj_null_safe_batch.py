@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """zzj空值安全批量图像：合并最多 6 路图像输入，自动跳过未连接/空通道。
 
-参考 Time-image 的 TimeCharStudioImageBatch 交互思路，按 zzj 规范独立重写实现。
+按 zzj 规范独立重写实现（交互思路来源署名见 NOTICE）。
 """
 
 import torch

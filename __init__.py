@@ -145,7 +145,7 @@ from .nodes.zzj_ignore_groups import ZzjIgnoreGroups  # noqa: E402
 from .nodes.zzj_universal_slider import ZzjUniversalSlider  # noqa: E402
 from .nodes.zzj_math_expression import ZzjMathExpression  # noqa: E402
 from .nodes.zzj_float_slider import ZzjFloatSlider, ZzjFloatSlider02  # noqa: E402
-from .zzj_image_library import ZzjImageLibrary, ZzjImageLibraryExtension  # noqa: E402  # 孤海图库来源（V3 节点，经 comfy_entrypoint 导出）
+from .zzj_image_library import ZzjImageLibrary, ZzjImageLibraryExtension  # noqa: E402  # V3 图库节点，经 comfy_entrypoint 导出
 from .nodes.zzj_mask_analysis import ZzjMaskAnalysis  # noqa: E402
 from .nodes.zzj_mask_detect import ZzjMaskDetect  # noqa: E402
 from .nodes.zzj_mask_crop import ZzjMaskCrop  # noqa: E402

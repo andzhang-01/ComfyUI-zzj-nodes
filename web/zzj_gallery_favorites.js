@@ -1,4 +1,4 @@
-const storageKeys = { costume: "zzj-ghil-costume-favorites-v1", pose: "zzj-ghil-pose-favorites-v1", hair: "portrait-atlas-favorites-v2", portrait: "portrait-atlas-favorites-v1" };
+const storageKeys = { costume: "zzj-gallery-costume-favorites-v1", pose: "zzj-gallery-pose-favorites-v1", hair: "zzj-gallery-hair-favorites-v2", portrait: "zzj-gallery-portrait-favorites-v1" };
 const favorites = new Map(), loading = new Map(), pending = new Map();
 
 export function favoriteIds(kind) {
@@ -6,7 +6,7 @@ export function favoriteIds(kind) {
 }
 
 async function request(kind, changes) {
-  const response = await fetch(`/zzj_ghil/${kind}/favorites`, changes ? {
+  const response = await fetch(`/zzj_gallery/${kind}/favorites`, changes ? {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(changes)
   } : undefined);
   const data = await response.json();
@@ -26,7 +26,7 @@ export async function loadFavorites(kind, rows) {
       } catch {}
       const ids = await request(kind, legacy.length ? { add: legacy } : undefined);
       try { localStorage.removeItem(storageKeys[kind]); } catch {}
-      if (window.parent !== window) window.parent.postMessage({ type: "zzj-ghil-favorites-updated", kind, ids: [...ids] }, location.origin);
+      if (window.parent !== window) window.parent.postMessage({ type: "zzj-gallery-favorites-updated", kind, ids: [...ids] }, location.origin);
       return ids;
     })());
   }
@@ -46,7 +46,7 @@ export function setFavorite(kind, id, liked) {
     await loadFavorites(kind);
     if (liked === undefined) liked = !favoriteIds(kind).has(id);
     const ids = await request(kind, { [liked ? "add" : "remove"]: [id] });
-    if (window.parent !== window) window.parent.postMessage({ type: "zzj-ghil-favorites-updated", kind, ids: [...ids] }, location.origin);
+    if (window.parent !== window) window.parent.postMessage({ type: "zzj-gallery-favorites-updated", kind, ids: [...ids] }, location.origin);
     return ids;
   });
   pending.set(kind, task);

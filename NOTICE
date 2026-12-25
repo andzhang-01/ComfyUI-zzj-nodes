@@ -32,4 +32,4 @@ ComfyUI-zzj-nodes 第三方组件与来源说明（NOTICE）
 
 三、外部数据（不随包分发）
 -------------------------
-ZzjImageLibrary 依赖 models/GHIL/ 下的 GHIL 图库数据，用户需自行准备。
+ZzjImageLibrary 依赖 models/zzj_gallery/ 下的图库数据，用户需自行准备。

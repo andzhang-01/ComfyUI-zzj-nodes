@@ -7,8 +7,7 @@ zzj多图排版（ZzjMultiImageLayout）
 - 对齐方式：高度对齐（默认）/ 宽度对齐 / 原始尺寸。
 - 输出：横向对比图（IMAGE），可接到 zzj多图对比、保存图像等节点。
 
-交互思路参考 Time-image（https://github.com/shiguanggougouo/Time-image）
-的 TimeMultiImageLayout 独立实现。
+交互思路参考同类节点，按 zzj 规范独立实现（来源署名见 NOTICE）。
 """
 
 import numpy as np

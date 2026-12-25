@@ -17,7 +17,7 @@ app.registerExtension({
         nodeType.prototype._zzjEnsureTypeWidget = function () {
             let widget = this.widgets?.find((w) => w.name === "zzj_input_type");
             if (!widget) {
-                this.addWidget("text", "zzj_input_type", this.properties?.zzj_input_type || this.properties?.gh_input_type || "ANY", () => {});
+                this.addWidget("text", "zzj_input_type", this.properties?.zzj_input_type || "ANY", () => {});
                 widget = this.widgets?.find((w) => w.name === "zzj_input_type");
             }
             if (widget) {

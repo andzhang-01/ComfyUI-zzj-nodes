@@ -71,9 +71,7 @@ class ZzjLoadImage:
         clean = str(image_str).split("[")[0].strip()
         base_name = os.path.basename(clean)
         if "painted-output-" in base_name:
-            painted_name = base_name.split("__ghm-", 1)[0].replace(
-                "painted-output-", "painted-"
-            ) + ".png"
+            painted_name = base_name.replace("painted-output-", "painted-") + ".png"
         else:
             painted_name = base_name.replace("painted-masked", "painted")
         clipspace_dir = os.path.join(folder_paths.get_input_directory(), "clipspace")
@@ -183,7 +181,7 @@ class ZzjLoadImage:
                 clipspace_dir = os.path.dirname(image_path)
                 stored_name = os.path.basename(image_path)
                 if is_output:
-                    stem = stored_name.rsplit(".", 1)[0].split("__ghm-", 1)[0]
+                    stem = stored_name.rsplit(".", 1)[0]
                     original_name = stem.replace("painted-output-", "painted-") + ".png"
                     mask_name = stem.replace("painted-output-", "painted-masked-") + ".png"
                     original_path = os.path.join(clipspace_dir, original_name)

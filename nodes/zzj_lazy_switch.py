@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-zzj 惰性开关（来源：comfyui_lg_tools / LAOGOU-666 的 LazySwitch 系列）
+zzj 惰性开关
 
 核心机制：ComfyUI 惰性求值（lazy evaluation）。
 普通开关节点执行前会先执行「所有」输入的上游节点（两条分支都跑一遍），

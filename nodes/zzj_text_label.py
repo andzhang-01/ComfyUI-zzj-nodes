@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """zzj文字标签：画布注释节点，前端负责绘制与编辑。
 
-参考 Time-image 的 TimeTextLabel 交互思路，按 zzj 规范独立重写实现。
+按 zzj 规范独立重写实现（交互思路来源署名见 NOTICE）。
 前端 web/zzj_text_label.js 负责绘制透明标签、双击编辑与拖拽调整字号。
 """
 

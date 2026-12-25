@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
-import { attachCrop, handleCropKey } from "./zzj_ghil_crop.js";
-import { favoriteIds, loadFavorites, setFavorite, receiveFavorites } from "./zzj_ghil_favorites.js";
+import { attachCrop, handleCropKey } from "./zzj_gallery_crop.js";
+import { favoriteIds, loadFavorites, setFavorite, receiveFavorites } from "./zzj_gallery_favorites.js";
 
 const kinds = { "服装": "costume", "姿势": "pose", "发型": "hair", "人像": "portrait" };
 const defaults = { "无": "", "服装": "AUT-0004", "姿势": "full_sexy_P031_front", "发型": "h-f71f980dde3", "人像": "f71f980dde3", "上传": "" };
@@ -18,7 +18,7 @@ const categoryLabel = (kind, category) => category === "__favorites__" ? "收藏
 async function randomExcluded(kind) {
   if (!randomSettings.has(kind)) {
     randomSettings.set(kind, (async () => {
-      const response = await api.fetchApi(`/zzj_ghil/${kind}/random-categories`);
+      const response = await api.fetchApi(`/zzj_gallery/${kind}/random-categories`);
       const settings = await response.json();
       if (!response.ok) throw new Error(settings.error);
       return new Set(settings.excluded);
@@ -31,7 +31,7 @@ async function getCatalog(kind) {
   if (!catalogs.has(kind)) {
     randomSettings.delete(kind);
     catalogs.set(kind, (async () => {
-      const response = await api.fetchApi(`/zzj_ghil/${kind}/catalog`);
+      const response = await api.fetchApi(`/zzj_gallery/${kind}/catalog`);
       const rows = await response.json();
       if (!response.ok) throw new Error(rows.error);
       await loadFavorites(kind, rows);
@@ -45,66 +45,66 @@ const imageFile = file => file && (file.type.startsWith("image/") || /\.(png|jpe
 const style = document.createElement("style");
 style.textContent = `
 /* Extend only the noninteractive footer into the native resize margin. */
-.zzj-ghil-preview{width:calc(100% + 30px);height:calc(100% + 12px);margin:0 -15px 0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;box-sizing:border-box;padding:0 0 1px;color:#ccc;font:12px sans-serif;user-select:none;pointer-events:none}
-.lg-node .zzj-ghil-preview{width:calc(100% + 26px);height:calc(100% + 12px);margin:0 -13px 0}
-.zzj-ghil-action-row{display:flex;gap:4px;width:100%;height:30px;min-height:30px;margin:0 0 4px;pointer-events:auto}
-.zzj-ghil-action-row button{flex:1;height:30px;min-width:0;padding:0 8px;border:1px solid #6e7581;border-radius:8px 8px 0 0;background:#242833;color:#ddd;font:13px/28px "Microsoft YaHei",sans-serif;cursor:pointer}
-.zzj-ghil-action-row button:hover{background:#313745;border-color:#9aa3b5}
-.zzj-ghil-manual-random{position:absolute;right:0;width:28px;height:60px;display:grid;place-items:center;box-sizing:border-box;padding:8px 0;border:1px solid rgba(235,247,239,.3);border-radius:8px 0 0 8px;background:rgba(100,124,108,.3);color:#566c5d;font:12px "Microsoft YaHei",sans-serif;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;cursor:pointer;visibility:hidden;pointer-events:none;z-index:1}
-.zzj-ghil-preview.zzj-ghil-node-hover .zzj-ghil-manual-random{visibility:visible;pointer-events:auto}
-.zzj-ghil-manual-random:hover{color:#caffdc}
-.zzj-ghil-manual-random:disabled{display:none}
-.dom-widget:has(.zzj-ghil-preview),.lg-node div:has(>.zzj-ghil-preview){pointer-events:none!important;overflow:visible}
-.zzj-ghil-preview-stage{position:relative;width:100%;height:auto;flex:1 1 0;min-width:0;min-height:0;background:transparent;border-radius:0;pointer-events:none}
-.zzj-ghil-preview-stage>img{position:absolute;display:block;object-fit:contain;object-position:center}
-.zzj-ghil-favorite-notice{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:rgba(46,70,54,.3);color:#9bd2aa;font:13px/20px "Microsoft YaHei",sans-serif;white-space:nowrap;opacity:0;pointer-events:none;z-index:2}
-.zzj-ghil-favorite-notice svg{width:16px;height:16px;fill:currentColor}
-.zzj-ghil-preview-size{position:absolute;top:100%;left:0;width:100%;margin-top:2px;height:14px;line-height:14px;font-size:11px;color:#999;text-align:center;pointer-events:none}
-.zzj-ghil-preview-controls{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .12s}
-.zzj-ghil-preview.zzj-ghil-hover .zzj-ghil-preview-controls{opacity:1}
-.zzj-ghil-preview-controls button{position:absolute;pointer-events:none;border:0;cursor:pointer;background:#20252b99;color:#fff;padding:4px 9px;font:26px/1 sans-serif}
-.zzj-ghil-preview.zzj-ghil-hover .zzj-ghil-preview-controls button{pointer-events:auto}
-.zzj-ghil-preview-controls .zzj-ghil-previous{left:4px;top:50%;transform:translateY(-50%)}
-.zzj-ghil-preview-controls .zzj-ghil-next{right:4px;top:50%;transform:translateY(-50%)}
-.zzj-ghil-preview-controls .zzj-ghil-previous,.zzj-ghil-preview-controls .zzj-ghil-next{display:grid;place-items:center;width:24px;height:32px;padding:0;background:#20252b4d}
-.zzj-ghil-preview-controls svg{display:block;width:14px;height:18px}
-.zzj-ghil-preview-controls[hidden]{display:none}
-.zzj-ghil-crop-ratios,.zzj-ghil-crop-overlay,.zzj-ghil-crop-clear{display:none}
-.zzj-ghil-cropping .zzj-ghil-crop-clear{display:block;color:#f16b6b;margin-top:-3px;margin-bottom:3px;padding-bottom:5px;border-bottom:1px solid #ffffff18}
-.zzj-ghil-cropping .zzj-ghil-manual-random,.zzj-ghil-cropping .zzj-ghil-preview-controls{display:none!important}
-.zzj-ghil-cropping .zzj-ghil-crop-ratios{position:absolute;left:5px;display:flex;flex-direction:column;gap:2px;width:36px;z-index:5;pointer-events:none}
-.zzj-ghil-crop-ratios button{padding:2px 0;border:0;background:transparent;color:#ccc;font:11px/16px sans-serif;cursor:pointer;text-align:center}
-.zzj-ghil-crop-ratios button[data-ratio]{color:#B2B7BD}
-.zzj-ghil-crop-ratios button[data-ratio].zzj-ghil-ratio-hover{color:#eef1f4}
-.zzj-ghil-crop-ratios button[data-ratio][aria-pressed=true]{color:#8de8b5}
-.zzj-ghil-cropping .zzj-ghil-crop-overlay{position:absolute;display:block;overflow:visible;z-index:4;pointer-events:none;cursor:crosshair}
-.zzj-ghil-crop-cursor,.zzj-ghil-crop-cursor *{cursor:var(--zzj-ghil-crop-cursor)!important}
-.zzj-ghil-crop-selection{position:absolute;container-type:size;box-sizing:border-box;border:1px solid #ddd;outline:1px solid #2228;cursor:move}
-.zzj-ghil-crop-selection[hidden]{display:none}
-.zzj-ghil-crop-mask{position:absolute;inset:0;background:#0009;pointer-events:none}
-.zzj-ghil-crop-mask[hidden]{display:none}
-.zzj-ghil-crop-thirds{position:absolute;inset:0;background:linear-gradient(to right,transparent 33.2%,#fff7 33.2%,#fff7 calc(33.2% + .3cqh),transparent calc(33.2% + .3cqh),transparent 66.5%,#fff7 66.5%,#fff7 calc(66.5% + .3cqh),transparent calc(66.5% + .3cqh)),linear-gradient(to bottom,transparent 33.2%,#fff7 33.2%,#fff7 33.5%,transparent 33.5%,transparent 66.5%,#fff7 66.5%,#fff7 66.8%,transparent 66.8%);pointer-events:none}
-.zzj-ghil-crop-center{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);fill:none;stroke:var(--zzj-ghil-crop-center-color,#000);stroke-width:1.7;pointer-events:none}
-.zzj-ghil-crop-center-dot{fill:var(--zzj-ghil-crop-center-color,#000);stroke:none}
-.zzj-ghil-crop-handle{position:absolute;width:14px;height:14px;border:3px solid #eee;border-radius:2px;box-sizing:border-box;background:transparent;z-index:1}
-.zzj-ghil-crop-n,.zzj-ghil-crop-s{left:50%;width:24px;height:3px;border:0;background:#eee;transform:translateX(-50%);cursor:ns-resize}
-.zzj-ghil-crop-n{top:-2px}.zzj-ghil-crop-s{bottom:-2px}
-.zzj-ghil-crop-e,.zzj-ghil-crop-w{top:50%;height:24px;width:3px;border:0;background:#eee;transform:translateY(-50%);cursor:ew-resize}
-.zzj-ghil-crop-e{right:-2px}.zzj-ghil-crop-w{left:-2px}
-.zzj-ghil-crop-nw{left:-3px;top:-3px;border-right:0;border-bottom:0;cursor:nwse-resize}
-.zzj-ghil-crop-ne{right:-3px;top:-3px;border-left:0;border-bottom:0;cursor:nesw-resize}
-.zzj-ghil-crop-sw{left:-3px;bottom:-3px;border-right:0;border-top:0;cursor:nesw-resize}
-.zzj-ghil-crop-se{right:-3px;bottom:-3px;border-left:0;border-top:0;cursor:nwse-resize}
-.zzj-ghil-crop-drawing .zzj-ghil-crop-selection{border:0;outline:0}
-.zzj-ghil-crop-drawing .zzj-ghil-crop-selection::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,#fff 0 3px,#111 3px 6px) top/100% 1px no-repeat,repeating-linear-gradient(135deg,#fff 0 3px,#111 3px 6px) bottom/100% 1px no-repeat,repeating-linear-gradient(135deg,#fff 0 3px,#111 3px 6px) left/1px 100% no-repeat,repeating-linear-gradient(135deg,#fff 0 3px,#111 3px 6px) right/1px 100% no-repeat}
-.zzj-ghil-crop-drawing .zzj-ghil-crop-handle,.zzj-ghil-crop-drawing .zzj-ghil-crop-thirds,.zzj-ghil-crop-drawing .zzj-ghil-crop-center{display:none}
-@media(hover:none){.zzj-ghil-preview-controls{opacity:1}.zzj-ghil-preview-controls button{pointer-events:auto}}
+.zzj-gallery-preview{width:calc(100% + 30px);height:calc(100% + 12px);margin:0 -15px 0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;box-sizing:border-box;padding:0 0 1px;color:#ccc;font:12px sans-serif;user-select:none;pointer-events:none}
+.lg-node .zzj-gallery-preview{width:calc(100% + 26px);height:calc(100% + 12px);margin:0 -13px 0}
+.zzj-gallery-action-row{display:flex;gap:4px;width:100%;height:30px;min-height:30px;margin:0 0 4px;pointer-events:auto}
+.zzj-gallery-action-row button{flex:1;height:30px;min-width:0;padding:0 8px;border:1px solid #6e7581;border-radius:8px 8px 0 0;background:#242833;color:#ddd;font:13px/28px "Microsoft YaHei",sans-serif;cursor:pointer}
+.zzj-gallery-action-row button:hover{background:#313745;border-color:#9aa3b5}
+.zzj-gallery-manual-random{position:absolute;right:0;width:28px;height:60px;display:grid;place-items:center;box-sizing:border-box;padding:8px 0;border:1px solid rgba(235,247,239,.3);border-radius:8px 0 0 8px;background:rgba(100,124,108,.3);color:#566c5d;font:12px "Microsoft YaHei",sans-serif;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;cursor:pointer;visibility:hidden;pointer-events:none;z-index:1}
+.zzj-gallery-preview.zzj-gallery-node-hover .zzj-gallery-manual-random{visibility:visible;pointer-events:auto}
+.zzj-gallery-manual-random:hover{color:#caffdc}
+.zzj-gallery-manual-random:disabled{display:none}
+.dom-widget:has(.zzj-gallery-preview),.lg-node div:has(>.zzj-gallery-preview){pointer-events:none!important;overflow:visible}
+.zzj-gallery-preview-stage{position:relative;width:100%;height:auto;flex:1 1 0;min-width:0;min-height:0;background:transparent;border-radius:0;pointer-events:none}
+.zzj-gallery-preview-stage>img{position:absolute;display:block;object-fit:contain;object-position:center}
+.zzj-gallery-favorite-notice{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:rgba(46,70,54,.3);color:#9bd2aa;font:13px/20px "Microsoft YaHei",sans-serif;white-space:nowrap;opacity:0;pointer-events:none;z-index:2}
+.zzj-gallery-favorite-notice svg{width:16px;height:16px;fill:currentColor}
+.zzj-gallery-preview-size{position:absolute;top:100%;left:0;width:100%;margin-top:2px;height:14px;line-height:14px;font-size:11px;color:#999;text-align:center;pointer-events:none}
+.zzj-gallery-preview-controls{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .12s}
+.zzj-gallery-preview.zzj-gallery-hover .zzj-gallery-preview-controls{opacity:1}
+.zzj-gallery-preview-controls button{position:absolute;pointer-events:none;border:0;cursor:pointer;background:#20252b99;color:#fff;padding:4px 9px;font:26px/1 sans-serif}
+.zzj-gallery-preview.zzj-gallery-hover .zzj-gallery-preview-controls button{pointer-events:auto}
+.zzj-gallery-preview-controls .zzj-gallery-previous{left:4px;top:50%;transform:translateY(-50%)}
+.zzj-gallery-preview-controls .zzj-gallery-next{right:4px;top:50%;transform:translateY(-50%)}
+.zzj-gallery-preview-controls .zzj-gallery-previous,.zzj-gallery-preview-controls .zzj-gallery-next{display:grid;place-items:center;width:24px;height:32px;padding:0;background:#20252b4d}
+.zzj-gallery-preview-controls svg{display:block;width:14px;height:18px}
+.zzj-gallery-preview-controls[hidden]{display:none}
+.zzj-gallery-crop-ratios,.zzj-gallery-crop-overlay,.zzj-gallery-crop-clear{display:none}
+.zzj-gallery-cropping .zzj-gallery-crop-clear{display:block;color:#f16b6b;margin-top:-3px;margin-bottom:3px;padding-bottom:5px;border-bottom:1px solid #ffffff18}
+.zzj-gallery-cropping .zzj-gallery-manual-random,.zzj-gallery-cropping .zzj-gallery-preview-controls{display:none!important}
+.zzj-gallery-cropping .zzj-gallery-crop-ratios{position:absolute;left:5px;display:flex;flex-direction:column;gap:2px;width:36px;z-index:5;pointer-events:none}
+.zzj-gallery-crop-ratios button{padding:2px 0;border:0;background:transparent;color:#ccc;font:11px/16px sans-serif;cursor:pointer;text-align:center}
+.zzj-gallery-crop-ratios button[data-ratio]{color:#B2B7BD}
+.zzj-gallery-crop-ratios button[data-ratio].zzj-gallery-ratio-hover{color:#eef1f4}
+.zzj-gallery-crop-ratios button[data-ratio][aria-pressed=true]{color:#8de8b5}
+.zzj-gallery-cropping .zzj-gallery-crop-overlay{position:absolute;display:block;overflow:visible;z-index:4;pointer-events:none;cursor:crosshair}
+.zzj-gallery-crop-cursor,.zzj-gallery-crop-cursor *{cursor:var(--zzj-gallery-crop-cursor)!important}
+.zzj-gallery-crop-selection{position:absolute;container-type:size;box-sizing:border-box;border:1px solid #ddd;outline:1px solid #2228;cursor:move}
+.zzj-gallery-crop-selection[hidden]{display:none}
+.zzj-gallery-crop-mask{position:absolute;inset:0;background:#0009;pointer-events:none}
+.zzj-gallery-crop-mask[hidden]{display:none}
+.zzj-gallery-crop-thirds{position:absolute;inset:0;background:linear-gradient(to right,transparent 33.2%,#fff7 33.2%,#fff7 calc(33.2% + .3cqh),transparent calc(33.2% + .3cqh),transparent 66.5%,#fff7 66.5%,#fff7 calc(66.5% + .3cqh),transparent calc(66.5% + .3cqh)),linear-gradient(to bottom,transparent 33.2%,#fff7 33.2%,#fff7 33.5%,transparent 33.5%,transparent 66.5%,#fff7 66.5%,#fff7 66.8%,transparent 66.8%);pointer-events:none}
+.zzj-gallery-crop-center{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);fill:none;stroke:var(--zzj-gallery-crop-center-color,#000);stroke-width:1.7;pointer-events:none}
+.zzj-gallery-crop-center-dot{fill:var(--zzj-gallery-crop-center-color,#000);stroke:none}
+.zzj-gallery-crop-handle{position:absolute;width:14px;height:14px;border:3px solid #eee;border-radius:2px;box-sizing:border-box;background:transparent;z-index:1}
+.zzj-gallery-crop-n,.zzj-gallery-crop-s{left:50%;width:24px;height:3px;border:0;background:#eee;transform:translateX(-50%);cursor:ns-resize}
+.zzj-gallery-crop-n{top:-2px}.zzj-gallery-crop-s{bottom:-2px}
+.zzj-gallery-crop-e,.zzj-gallery-crop-w{top:50%;height:24px;width:3px;border:0;background:#eee;transform:translateY(-50%);cursor:ew-resize}
+.zzj-gallery-crop-e{right:-2px}.zzj-gallery-crop-w{left:-2px}
+.zzj-gallery-crop-nw{left:-3px;top:-3px;border-right:0;border-bottom:0;cursor:nwse-resize}
+.zzj-gallery-crop-ne{right:-3px;top:-3px;border-left:0;border-bottom:0;cursor:nesw-resize}
+.zzj-gallery-crop-sw{left:-3px;bottom:-3px;border-right:0;border-top:0;cursor:nesw-resize}
+.zzj-gallery-crop-se{right:-3px;bottom:-3px;border-left:0;border-top:0;cursor:nwse-resize}
+.zzj-gallery-crop-drawing .zzj-gallery-crop-selection{border:0;outline:0}
+.zzj-gallery-crop-drawing .zzj-gallery-crop-selection::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,#fff 0 3px,#111 3px 6px) top/100% 1px no-repeat,repeating-linear-gradient(135deg,#fff 0 3px,#111 3px 6px) bottom/100% 1px no-repeat,repeating-linear-gradient(135deg,#fff 0 3px,#111 3px 6px) left/1px 100% no-repeat,repeating-linear-gradient(135deg,#fff 0 3px,#111 3px 6px) right/1px 100% no-repeat}
+.zzj-gallery-crop-drawing .zzj-gallery-crop-handle,.zzj-gallery-crop-drawing .zzj-gallery-crop-thirds,.zzj-gallery-crop-drawing .zzj-gallery-crop-center{display:none}
+@media(hover:none){.zzj-gallery-preview-controls{opacity:1}.zzj-gallery-preview-controls button{pointer-events:auto}}
 `;
 document.head.append(style);
 
 // Capture drops before the frontend interprets embedded PNG workflow metadata.
 function nodeAtEvent(event) {
-  const widget = event.target.closest?.("[data-zzj-ghil-node-id]");
+  const widget = event.target.closest?.("[data-zzj-gallery-node-id]");
   if (widget) return widgetNodes.get(widget);
   const host = event.target.closest?.("[data-node-id]");
   if (host) return app.graph?.getNodeById(host.dataset.nodeId);
@@ -216,7 +216,7 @@ app.registerExtension({
       const syncRandomCategories = () => {
         const kind = kinds[type.value];
         if (!randomCategories || !kind) return;
-        const category = node.properties.zzjGhilCategories?.[type.value] || "";
+        const category = node.properties.zzjGalleryCategories?.[type.value] || "";
         randomCategories.value = JSON.stringify({ category: category === "__favorites__" ? "" : category });
       };
       image.serializeValue = () => imageId;
@@ -240,38 +240,38 @@ app.registerExtension({
       let randomHistory = [];
       let randomHistoryIndex = -1;
       let randomHistoryKey = "";
-      node.properties.zzjGhilSelections ??= {};
-      node.properties.zzjGhilCategories ??= {};
-      node.properties.zzjGhilSections ??= {};
+      node.properties.zzjGallerySelections ??= {};
+      node.properties.zzjGalleryCategories ??= {};
+      node.properties.zzjGallerySections ??= {};
       if (kinds[type.value] && imageId === defaults["发型"] && type.value !== "发型") {
         imageId = defaults[type.value];
       }
-      if (type.value === "发型" && ["face", "styling"].includes(node.properties.zzjGhilCategories[type.value])) {
-        node.properties.zzjGhilSections[type.value] = node.properties.zzjGhilCategories[type.value];
-        node.properties.zzjGhilCategories[type.value] = "";
+      if (type.value === "发型" && ["face", "styling"].includes(node.properties.zzjGalleryCategories[type.value])) {
+        node.properties.zzjGallerySections[type.value] = node.properties.zzjGalleryCategories[type.value];
+        node.properties.zzjGalleryCategories[type.value] = "";
       }
       const root = document.createElement("div");
-      root.className = "zzj-ghil-preview";
-      root.dataset.zzjGhilNodeId = node.id;
+      root.className = "zzj-gallery-preview";
+      root.dataset.zzjGalleryNodeId = node.id;
       widgetNodes.set(root, node);
       const box = document.createElement("div");
-      box.className = "zzj-ghil-preview-stage";
+      box.className = "zzj-gallery-preview-stage";
       let preview = document.createElement("img");
       preview.draggable = false;
       const favoriteNotice = document.createElement("div");
-      favoriteNotice.className = "zzj-ghil-favorite-notice";
+      favoriteNotice.className = "zzj-gallery-favorite-notice";
       favoriteNotice.setAttribute("role", "status");
       favoriteNotice.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.55 12.9a5.22 5.22 0 0 1 7.45-7.32 5.22 5.22 0 0 1 7.45 7.32L12 20.4Z"/></svg><span>已收藏</span>';
       let favoriteAnimation = null;
       const dimensions = document.createElement("div");
-      dimensions.className = "zzj-ghil-preview-size";
+      dimensions.className = "zzj-gallery-preview-size";
       const controls = document.createElement("div");
-      controls.className = "zzj-ghil-preview-controls";
+      controls.className = "zzj-gallery-preview-controls";
       controls.hidden = true;
       for (const [direction, label, title] of [["previous", "‹", "上一张"], ["next", "›", "下一张"]]) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = `zzj-ghil-${direction}`;
+        button.className = `zzj-gallery-${direction}`;
         button.textContent = label;
         if (direction !== "random") {
           const points = direction === "previous" ? "11,4 5,10 11,16" : "5,4 11,10 5,16";
@@ -289,7 +289,7 @@ app.registerExtension({
       status.setAttribute("role", "status");
       status.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;overflow-wrap:anywhere;pointer-events:none;";
       const actionRow = document.createElement("div");
-      actionRow.className = "zzj-ghil-action-row";
+      actionRow.className = "zzj-gallery-action-row";
       box.append(actionRow, preview, status, controls, dimensions, favoriteNotice);
       root.append(box);
       let cropEditor = null;
@@ -339,7 +339,7 @@ app.registerExtension({
         if (manual || id !== imageId) resetCropForSelection();
         if (manual) suspendRandomForManualSelection();
         imageId = id;
-        node.properties.zzjGhilSelections[type.value] = id;
+        node.properties.zzjGallerySelections[type.value] = id;
         changed(); void update();
       };
       const resetRandomHistory = id => {
@@ -356,8 +356,8 @@ app.registerExtension({
           const kind = kinds[selectedType], field = categoryField(kind);
           let all = await getCatalog(kind);
           if (current !== selectionRequest || selectedType !== type.value || selectedImage !== imageId) return;
-          let category = node.properties.zzjGhilCategories[selectedType] || "";
-          const section = kind === "hair" ? (node.properties.zzjGhilSections[selectedType] || "all") : "all";
+          let category = node.properties.zzjGalleryCategories[selectedType] || "";
+          const section = kind === "hair" ? (node.properties.zzjGallerySections[selectedType] || "all") : "all";
           const favorites = favoriteIds(kind);
           const excluded = !category && (direction === "random" || randomize.value && ["previous", "next"].includes(direction)) ? await randomExcluded(kind) : new Set();
           if (current !== selectionRequest || selectedType !== type.value || selectedImage !== imageId) return;
@@ -374,7 +374,7 @@ app.registerExtension({
             : (category === "__favorites__" ? favorites.has(row.id) : !category || row[field] === category));
           if (!rows.length) {
             if (kind === "portrait" && (direction === "up" || direction === "down")) {
-              node.properties.zzjGhilCategories[selectedType] = category;
+              node.properties.zzjGalleryCategories[selectedType] = category;
               changed(); void update();
               return;
             }
@@ -383,7 +383,7 @@ app.registerExtension({
               all = await getCatalog(kind);
               if (current !== selectionRequest || selectedType !== type.value || selectedImage !== imageId) return;
               if (!all.some(row => row[randomCategoryField(kind)] === category)) {
-                node.properties.zzjGhilCategories[selectedType] = "";
+                node.properties.zzjGalleryCategories[selectedType] = "";
                 await update();
                 return;
               }
@@ -421,7 +421,7 @@ app.registerExtension({
             const index = rows.findIndex(row => row.id === selectedImage);
             id = rows[index < 0 ? 0 : (index + (direction === "next" ? 1 : rows.length - 1)) % rows.length].id;
           }
-          node.properties.zzjGhilCategories[selectedType] = category;
+          node.properties.zzjGalleryCategories[selectedType] = category;
           if (direction === "up" || direction === "down") {
             randomHistoryKey = historyKey;
             resetRandomHistory(id);
@@ -443,8 +443,8 @@ app.registerExtension({
           browseButton.textContent = browse.name;
           return;
         }
-        const category = node.properties.zzjGhilCategories[type.value] || "";
-        const section = node.properties.zzjGhilSections[type.value] || "all";
+        const category = node.properties.zzjGalleryCategories[type.value] || "";
+        const section = node.properties.zzjGallerySections[type.value] || "all";
         const favorites = category === "__favorites__" ? favoriteIds(kind) : null;
         const count = rows?.filter(row => (kind !== "hair" || section === "all" || row.section === section)
           && (favorites ? favorites.has(row.id) : !category || row[kind === "hair" ? "hair" : categoryField(kind)] === category)).length;
@@ -481,18 +481,18 @@ app.registerExtension({
         status.textContent = "正在加载图像…";
         try {
           let info;
-          if (kinds[type.value] && !node.properties.zzjGhilSelections[type.value] && imageId !== defaults[type.value]) {
+          if (kinds[type.value] && !node.properties.zzjGallerySelections[type.value] && imageId !== defaults[type.value]) {
             imageId = defaults[type.value];
           }
           if (kinds[type.value]) {
             const rows = await getCatalog(kinds[type.value]);
             if (current !== previewRequest) return;
             if (!rows.some(row => row.id === imageId)) {
-              const category = node.properties.zzjGhilCategories[type.value];
-              if (category && category !== "__favorites__" && !rows.some(row => row[randomCategoryField(kinds[type.value])] === category)) node.properties.zzjGhilCategories[type.value] = "";
-              const saved = node.properties.zzjGhilSelections[type.value];
+              const category = node.properties.zzjGalleryCategories[type.value];
+              if (category && category !== "__favorites__" && !rows.some(row => row[randomCategoryField(kinds[type.value])] === category)) node.properties.zzjGalleryCategories[type.value] = "";
+              const saved = node.properties.zzjGallerySelections[type.value];
               imageId = rows.some(row => row.id === saved) ? saved : rows.find(row => row.id === defaults[type.value])?.id || rows[0]?.id || "";
-              node.properties.zzjGhilSelections[type.value] = imageId;
+              node.properties.zzjGallerySelections[type.value] = imageId;
             }
             updateBrowseLabel(rows);
             const kind = kinds[type.value];
@@ -501,13 +501,13 @@ app.registerExtension({
             const relative = row[kind === "hair" || kind === "portrait" ? "full" : "原图"];
             info = {
               name: row.title || row.姿势名称 || imageId,
-              url: `/zzj_ghil/${kind}/assets/` + relative.split("/").map(encodeURIComponent).join("/") + (row.custom ? "?v=" + row.version : "")
+              url: `/zzj_gallery/${kind}/assets/` + relative.split("/").map(encodeURIComponent).join("/") + (row.custom ? "?v=" + row.version : "")
             };
           }
           updateImageLabel();
           if (!info) {
             const query = new URLSearchParams({ type: type.value, image: imageId });
-            const response = await api.fetchApi(`/zzj_ghil/selection?${query}`);
+            const response = await api.fetchApi(`/zzj_gallery/selection?${query}`);
             info = await response.json();
             if (current !== previewRequest) return;
             if (!response.ok) throw new Error(info.error);
@@ -574,16 +574,16 @@ app.registerExtension({
           const body = new FormData();
           body.append("image", file);
           body.append("type", "input");
-          body.append("subfolder", "GHIL");
+          body.append("subfolder", "zzj_gallery");
           const response = await api.fetchApi("/upload/image", { method: "POST", body });
           if (!response.ok) throw new Error(`上传失败：HTTP ${response.status}`);
           const result = await response.json();
           if (current !== uploadRequest) return;
           resetCropForSelection();
-          node.properties.zzjGhilSelections[type.value] = imageId;
+          node.properties.zzjGallerySelections[type.value] = imageId;
           type.value = "上传"; previousType = "上传";
           imageId = (result.subfolder ? result.subfolder + "/" : "") + result.name;
-          node.properties.zzjGhilSelections["上传"] = imageId;
+          node.properties.zzjGallerySelections["上传"] = imageId;
           randomHistoryKey = "";
           resetRandomHistory(imageId);
           suspendRandomForManualSelection();
@@ -638,9 +638,9 @@ app.registerExtension({
         upload,
         clearCrop: () => cropEditor.clear(),
         hover: event => {
-          root.classList.toggle("zzj-ghil-node-hover", Boolean(event));
+          root.classList.toggle("zzj-gallery-node-hover", Boolean(event));
           const bounds = box.getBoundingClientRect();
-          root.classList.toggle("zzj-ghil-hover", Boolean(event && event.clientX >= bounds.left && event.clientX < bounds.right && event.clientY >= bounds.top && event.clientY < bounds.bottom));
+          root.classList.toggle("zzj-gallery-hover", Boolean(event && event.clientX >= bounds.left && event.clientX < bounds.right && event.clientY >= bounds.top && event.clientY < bounds.bottom));
         },
         canFavorite: () => Boolean(kinds[type.value]) && !dialog && !cropEditor.editing && preview.hasAttribute("src") && preview.dataset.kind === kinds[type.value] && preview.dataset.imageId === imageId,
         favorite,
@@ -658,27 +658,27 @@ app.registerExtension({
       const receive = event => {
         if (event.origin !== location.origin || event.source !== frame?.contentWindow) return;
         const data = event.data;
-        if (data?.type === "zzj-ghil-favorites-updated") {
+        if (data?.type === "zzj-gallery-favorites-updated") {
           receiveFavorites(data.kind, data.ids);
           const kind = kinds[type.value];
           void getCatalog(kind).then(rows => { if (controllers.has(node) && kinds[type.value] === kind) updateBrowseLabel(rows); }).catch(showError);
           return;
         }
-        if (data?.type === "zzj-ghil-categories-updated") { catalogs.delete(kinds[type.value]); randomSettings.delete(kinds[type.value]); }
-        if (data?.type === "zzj-ghil-ready") {
+        if (data?.type === "zzj-gallery-categories-updated") { catalogs.delete(kinds[type.value]); randomSettings.delete(kinds[type.value]); }
+        if (data?.type === "zzj-gallery-ready") {
           catalogs.delete(kinds[type.value]);
           randomSettings.delete(kinds[type.value]);
           void update();
-          frame.contentWindow.postMessage({ type: "zzj-ghil-current", id: imageId, category: node.properties.zzjGhilCategories[type.value] === "__favorites__" ? "" : node.properties.zzjGhilCategories[type.value] || "", favorites: node.properties.zzjGhilCategories[type.value] === "__favorites__", section: node.properties.zzjGhilSections[type.value] || "all" }, location.origin);
+          frame.contentWindow.postMessage({ type: "zzj-gallery-current", id: imageId, category: node.properties.zzjGalleryCategories[type.value] === "__favorites__" ? "" : node.properties.zzjGalleryCategories[type.value] || "", favorites: node.properties.zzjGalleryCategories[type.value] === "__favorites__", section: node.properties.zzjGallerySections[type.value] || "all" }, location.origin);
         }
-        if (data?.type !== "zzj-ghil-select" || typeof data.id !== "string") return;
+        if (data?.type !== "zzj-gallery-select" || typeof data.id !== "string") return;
         selectionRequest++;
         uploadRequest++;
         resetCropForSelection();
         imageId = data.id;
-        if (typeof data.category === "string") node.properties.zzjGhilCategories[type.value] = data.favorites ? "__favorites__" : data.category;
-        if (typeof data.section === "string") node.properties.zzjGhilSections[type.value] = data.section || "all";
-        node.properties.zzjGhilSelections[type.value] = data.id;
+        if (typeof data.category === "string") node.properties.zzjGalleryCategories[type.value] = data.favorites ? "__favorites__" : data.category;
+        if (typeof data.section === "string") node.properties.zzjGallerySections[type.value] = data.section || "all";
+        node.properties.zzjGallerySelections[type.value] = data.id;
         randomHistoryKey = "";
         resetRandomHistory(data.id);
         suspendRandomForManualSelection();
@@ -700,7 +700,7 @@ app.registerExtension({
         if (type.value === "服装") {
           const links = document.createElement("nav");
           links.style.cssText = "position:absolute;display:flex;align-items:center;gap:24px;white-space:nowrap;";
-          for (const [label, url] of [["原始图库", "https://ai-costume-gallery.pages.dev/"], ["版权 · 致谢", api.apiURL("/zzj_ghil/costume/README.md")]]) {
+          for (const [label, url] of [["版权 · 致谢", api.apiURL("/zzj_gallery/costume/README.md")]]) {
             const link = document.createElement("a");
             link.textContent = label;
             link.href = url;
@@ -711,7 +711,7 @@ app.registerExtension({
               link.removeAttribute("target");
               link.onclick = async event => {
                 event.preventDefault();
-                const { openReadme } = await import(api.apiURL("/zzj_ghil/costume/ui/readme.mjs"));
+                const { openReadme } = await import(api.apiURL("/zzj_gallery/costume/ui/readme.mjs"));
                 if (dialog) openReadme(dialog, url);
               };
             }
@@ -727,9 +727,9 @@ app.registerExtension({
         header.append(done);
         frame = document.createElement("iframe");
         frame.title = `${type.value}图库`;
-        const category = node.properties.zzjGhilCategories[type.value] || "";
+        const category = node.properties.zzjGalleryCategories[type.value] || "";
         const query = new URLSearchParams({ category: category === "__favorites__" ? "" : category, favorites: String(category === "__favorites__") });
-        frame.src = api.apiURL(`/zzj_ghil/${kinds[type.value]}/gallery?${query}`);
+        frame.src = api.apiURL(`/zzj_gallery/${kinds[type.value]}/gallery?${query}`);
         frame.style.cssText = "width:100%;height:calc(100% - 44px);border:0;display:block;";
         frame.addEventListener("load", () => {
           frame.contentWindow.addEventListener("keydown", clearCropShortcut, true);
@@ -746,7 +746,7 @@ app.registerExtension({
       const browseButton = document.createElement("button");
       const randomButton = document.createElement("button");
       randomButton.type = "button";
-      randomButton.className = "zzj-ghil-manual-random";
+      randomButton.className = "zzj-gallery-manual-random";
       actionRow.append(browseButton);
       box.append(randomButton);
       browse.hidden = true;
@@ -771,8 +771,8 @@ app.registerExtension({
         typeCallback?.apply(this, arguments);
         uploadRequest++;
         selectionRequest++;
-        node.properties.zzjGhilSelections[previousType] = imageId;
-        imageId = node.properties.zzjGhilSelections[type.value] ?? defaults[type.value];
+        node.properties.zzjGallerySelections[previousType] = imageId;
+        imageId = node.properties.zzjGallerySelections[type.value] ?? defaults[type.value];
         randomHistoryKey = "";
         resetRandomHistory(imageId);
         previousType = type.value;
@@ -786,7 +786,7 @@ app.registerExtension({
         suspendRandomForManualSelection();
         uploadRequest++;
         selectionRequest++;
-        node.properties.zzjGhilSelections[type.value] = imageId;
+        node.properties.zzjGallerySelections[type.value] = imageId;
         changed(); void update();
       };
       const randomCallback = randomize.callback;
@@ -797,7 +797,7 @@ app.registerExtension({
       };
       randomButton.disabled = type.value === "无" || type.value === "上传";
       // LiteGraph tests widget bounds before resize corners; leave the 15 px corners outside this widget.
-      const browserWidget = node.addDOMWidget("zzj_ghil_browser", "zzj_ghil_browser", root, { serialize: false, hideOnZoom: false, margin: 16, getMinHeight: () => 330, getMaxHeight: () => undefined });
+      const browserWidget = node.addDOMWidget("zzj_gallery_browser", "zzj_gallery_browser", root, { serialize: false, hideOnZoom: false, margin: 16, getMinHeight: () => 330, getMaxHeight: () => undefined });
       const getWidgetOnPos = node.getWidgetOnPos;
       node.getWidgetOnPos = function () {
         const widget = getWidgetOnPos.apply(this, arguments);
@@ -829,7 +829,7 @@ app.registerExtension({
       const executed = node.onExecuted;
       node.onExecuted = function (message) {
         executed?.apply(this, arguments);
-        const result = message.zzj_ghil_selection?.[0];
+        const result = message.zzj_gallery_selection?.[0];
         if (!result || result.type !== type.value) return;
         selectionRequest++;
         uploadRequest++;
@@ -846,14 +846,14 @@ app.registerExtension({
           imageId = values[1];
         }
         if (node.title === "zzj 图像库") node.title = "zzj加载图库";
-        node.properties.zzjGhilSelections ??= {};
-        node.properties.zzjGhilCategories ??= {};
-        node.properties.zzjGhilSections ??= {};
-        if (kinds[type.value] && !node.properties.zzjGhilSelections[type.value] && imageId === defaults["发型"] && type.value !== "发型") {
+        node.properties.zzjGallerySelections ??= {};
+        node.properties.zzjGalleryCategories ??= {};
+        node.properties.zzjGallerySections ??= {};
+        if (kinds[type.value] && !node.properties.zzjGallerySelections[type.value] && imageId === defaults["发型"] && type.value !== "发型") {
           imageId = defaults[type.value];
         }
         previousType = type.value;
-        root.dataset.zzjGhilNodeId = node.id;
+        root.dataset.zzjGalleryNodeId = node.id;
         void update();
       };
       const removed = node.onRemoved;

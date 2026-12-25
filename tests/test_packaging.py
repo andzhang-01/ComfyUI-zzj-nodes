@@ -110,7 +110,7 @@ class TestLocalOnlySecurity(unittest.TestCase):
     def test_config_not_in_package_root(self):
         src = (ROOT / "zzj_image_library.py").read_text(encoding="utf-8")
         self.assertIn("get_user_directory", src)
-        self.assertIn('"zzj_ghil"', src)
+        self.assertIn('"zzj_gallery"', src)
         self.assertIsNone(re.search(r"ROOT / \"(favorites|random_categories)\.json\"", src))
 
     def test_no_sys_path_insert_in_nodes(self):
@@ -137,6 +137,49 @@ class TestLocalOnlySecurity(unittest.TestCase):
         self.assertFalse(check(req("127.0.0.1", "127.0.0.1:8188", "http://evil.example")))
         self.assertFalse(check(req("127.0.0.1", "127.0.0.1:8188", "")))
         self.assertFalse(check(req("127.0.0.1", "evil.example:8188", "http://evil.example:8188")))
+
+
+class TestNamingHygiene(unittest.TestCase):
+    """代码内不得残留其他插件的品牌标识；来源署名统一放在 NOTICE / README。"""
+
+    BANNED = (
+        "ghil", "guhai", "goohai", "__ghm-", "gh_input_type", "time_image",
+        "timeimagemanualheightv4", "_timemanual", "portrait-atlas",
+        "window.portrait_data", "ai-costume-gallery.pages.dev", "time-image",
+        "laogou", "lg_tools", "comfyui-memory_cleanup", "孤海", "小珠光",
+    )
+    CODE_SUFFIXES = {".py", ".js", ".mjs", ".html", ".css"}
+
+    def test_no_foreign_brand_in_code(self):
+        offenders = []
+        for path in ROOT.rglob("*"):
+            if not path.is_file() or path.suffix.lower() not in self.CODE_SUFFIXES:
+                continue
+            rel = path.relative_to(ROOT).as_posix()
+            if rel.startswith((".git/", "tests/")):
+                continue
+            text = path.read_text(encoding="utf-8").lower()
+            offenders.extend(f"{rel}: {token}" for token in self.BANNED if token in text)
+        self.assertEqual(offenders, [])
+
+    def test_gallery_files_use_zzj_names(self):
+        for rel in ("zzj_gallery_catalog.py", "web/zzj_gallery.js", "web/zzj_gallery_crop.js", "web/zzj_gallery_favorites.js"):
+            self.assertTrue((ROOT / rel).is_file(), rel)
+        for rel in ("zzj_ghil_catalog.py", "web/zzj_ghil.js", "web/zzj_ghil_crop.js", "web/zzj_ghil_favorites.js"):
+            self.assertFalse((ROOT / rel).exists(), rel)
+
+    def test_gallery_routes_prefixed(self):
+        src = (ROOT / "zzj_image_library.py").read_text(encoding="utf-8")
+        self.assertIn("/zzj_gallery/", src)
+        self.assertIn('"zzj_gallery"', src)
+        js = (ROOT / "web" / "zzj_gallery.js").read_text(encoding="utf-8")
+        self.assertIn("/zzj_gallery/", js)
+
+    def test_gpl_credit_kept(self):
+        # web/zzj_color_widget.js 源自 GPL-3.0 代码，版权署名必须保留
+        src = (ROOT / "web" / "zzj_color_widget.js").read_text(encoding="utf-8")
+        self.assertIn("GPL-3.0", src)
+        self.assertIn("https://github.com/1038lab", src)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,6 @@
  * zzj提示词+图像+分辨率（ZzjPromptImageResolution）前端
  * ---------------------------------------------------------------------------
  * 管理提示词编辑器（@ 引用图片）、最多 10 个图片槽、分辨率控件与动态尺寸。
- * 交互思路参考 Time-image（https://github.com/shiguanggougouo/Time-image）。
  */
 
 import { app } from "../../scripts/app.js";
@@ -622,7 +621,7 @@ app.registerExtension({
 
     async function upload(file, overwrite = true) {
       const form = new FormData();
-      form.append("image", file); form.append("type", "input"); form.append("subfolder", "time_image"); form.append("overwrite", String(overwrite));
+      form.append("image", file); form.append("type", "input"); form.append("subfolder", "zzj_prompt_image"); form.append("overwrite", String(overwrite));
       const response = await api.fetchApi("/upload/image", { method: "POST", body: form });
       if (!response.ok) throw new Error(t("edgeUploadError", { name: file.name }));
       const result = await response.json();
@@ -995,7 +994,7 @@ app.registerExtension({
       // growth apart from a tab-switch reflow spike.
       markHeightSettled();
       const [minWidth, minHeight] = node.computeSize();
-      const width = Math.max(minWidth, Number(node._timeManualWidth) || 0);
+      const width = Math.max(minWidth, Number(node._zzjManualWidth) || 0);
       const height = Math.max(minHeight, manualHeight);
       if (node.size?.[0] !== width || node.size?.[1] !== height) {
         applyingAutoSize = true; node.setSize([width, height]); applyingAutoSize = false;
@@ -1011,9 +1010,9 @@ app.registerExtension({
         targetNode.__finishTimePromptResize = () => {
           if (!userResizing) return;
           userResizing = false;
-          targetNode._timeManualWidth = targetNode.size[0];
+          targetNode._zzjManualWidth = targetNode.size[0];
           manualHeight = targetNode.size[1];
-          targetNode._timeManualHeight = manualHeight;
+          targetNode._zzjManualHeight = manualHeight;
           window.removeEventListener("pointerup", finishAfterCanvasEvent, true);
           window.removeEventListener("mouseup", finishAfterCanvasEvent, true);
           window.removeEventListener("blur", targetNode.__finishTimePromptResize, true);
@@ -1035,7 +1034,7 @@ app.registerExtension({
     node.onResize = function () {
       const result = priorResize?.apply(this, arguments);
       if (userResizing && !applyingAutoSize) {
-        this._timeManualWidth = this.size[0];
+        this._zzjManualWidth = this.size[0];
         manualHeight = this.size[1];
       }
       if (!userResizing) setTimeout(resizeToFit, 0);
@@ -1044,7 +1043,7 @@ app.registerExtension({
     const originalSerialize = node.onSerialize;
     node.onSerialize = function (data) {
       const result = originalSerialize?.apply(this, arguments);
-      data.timeImageManualHeightV4 = manualHeight;
+      data.zzjManualHeightV4 = manualHeight;
       return result;
     };
     const originalConfigure = node.onConfigure;
@@ -1052,10 +1051,10 @@ app.registerExtension({
       const result = originalConfigure?.apply(this, arguments);
       // Ignore legacy height keys: they may contain an oversized value captured
       // by earlier auto-sizing builds and leave a large blank tail.
-      manualHeight = Math.max(0, Number(data?.timeImageManualHeightV4) || 0);
-      this._timeManualHeight = manualHeight;
+      manualHeight = Math.max(0, Number(data?.zzjManualHeightV4) || 0);
+      this._zzjManualHeight = manualHeight;
       setTimeout(() => {
-        if (!this._timeManualWidth && this.size?.[0] > MIN_NODE_WIDTH) this._timeManualWidth = this.size[0];
+        if (!this._zzjManualWidth && this.size?.[0] > MIN_NODE_WIDTH) this._zzjManualWidth = this.size[0];
         renderPrompt(prompt?.value || ""); render();
         syncToggleState(); syncValueState(); syncCheckboxState();
         syncImageInputs(); syncPorts(); updateResolutionMode(); resizeToFit();

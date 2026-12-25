@@ -5,8 +5,7 @@ zzj多图对比（ZzjMultiImageCompare）
 「只看结果」的末端显示节点：只接一张来自「zzj多图排版」的 IMAGE，
 用 ComfyUI 原生图像预览显示，经典画布与 Nodes 2.0 行为一致，无计算输出。
 
-交互思路参考 Time-image（https://github.com/shiguanggougouo/Time-image）
-的 TimeMultiImageCompare 独立实现。
+交互思路参考同类节点，按 zzj 规范独立实现（来源署名见 NOTICE）。
 """
 
 import torch

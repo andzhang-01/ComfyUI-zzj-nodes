@@ -1,4 +1,4 @@
-"""Local GHIL catalogues and image paths."""
+"""zzj 图库的本地索引与图像路径辅助。"""
 import hashlib
 import json
 import os
@@ -12,7 +12,7 @@ from threading import Lock
 import folder_paths
 from PIL import Image, ImageOps
 
-LIBRARY = Path(folder_paths.models_dir) / "GHIL"
+LIBRARY = Path(folder_paths.models_dir) / "zzj_gallery"
 TYPES = {"服装": "costume", "姿势": "pose", "发型": "hair", "人像": "portrait"}
 INDEX_FILES = {"costume": "costume-zh.json", "pose": "pose-zh.json", "hair": "hairstyle-zh.json", "portrait": "portrait-zh.json"}
 THUMBNAIL_LOCKS = [Lock() for _ in range(16)]
@@ -25,7 +25,7 @@ def library_path(kind, relative):
     root = (LIBRARY / kind).resolve()
     path = (root / relative).resolve()
     if not path.is_relative_to(root):
-        raise ValueError("图像路径超出 GHIL 图库")
+        raise ValueError("图像路径超出 zzj 图库")
     if not path.is_file():
         raise FileNotFoundError(f"文件缺失：{path}")
     return path

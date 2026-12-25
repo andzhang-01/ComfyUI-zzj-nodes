@@ -50,14 +50,14 @@ pip install -r requirements.txt
 
 > `scipy`、`imageio-ffmpeg`、`llama-cpp-python` 为可选依赖，按需自行安装。`llama-cpp-python` 需与 ComfyUI 的 CUDA 版本精确匹配，建议使用 Qwen 提示词优化节点内置的「一键安装」按钮，不要手动 pip，避免版本冲突。
 
-### GHIL 图库数据（`ZzjImageLibrary` 需要）
+### zzj 图库数据（`ZzjImageLibrary` 需要）
 
-`ZzjImageLibrary` 不随包携带图像数据，运行时读取 `ComfyUI/models/GHIL/`，目录结构如下：
+`ZzjImageLibrary` 不随包携带图像数据，运行时读取 `ComfyUI/models/zzj_gallery/`，目录结构如下：
 
 ```
 ComfyUI/
 └── models/
-    └── GHIL/
+    └── zzj_gallery/
         ├── costume/   （服装：costume-zh.json + 图像文件）
         ├── pose/      （姿势：pose-zh.json + 图像文件）
         ├── hair/      （发型：hairstyle-zh.json + 图像文件）
@@ -239,8 +239,8 @@ WEB_DIRECTORY = "./web"          # 可选：声明前端目录
 ```
 ComfyUI-zzj-nodes/
 ├── __init__.py                 # 节点统一注册 + 保存节点配套路由
-├── zzj_image_library.py        # V3 图库节点 + /zzj_ghil/* 路由
-├── zzj_ghil_catalog.py         # 图库目录/路径/索引辅助
+├── zzj_image_library.py        # V3 图库节点 + /zzj_gallery/* 路由
+├── zzj_gallery_catalog.py         # 图库目录/路径/索引辅助
 ├── zzj_windows_clipboard.py    # 原生剪贴板工具（图像保存“复制到剪贴板”）
 ├── pyproject.toml              # ComfyUI Registry 元数据（name / version / dependencies / PublisherId）
 ├── requirements.txt            # 仅必需依赖（psutil / opencv-python-headless / diskcache）
@@ -294,7 +294,7 @@ ComfyUI-zzj-nodes/
 - `ZzjImageScaleV2` / `ZzjImageScalePixel`（取色器）→ `web/zzj_color_widget.js`
 - `ZzjIgnoreGroups` → `web/zzj_ignore_groups.js`
 - `ZzjNote`（纯前端虚拟节点）→ `web/zzj_note.js`
-- `ZzjImageLibrary` → `web/zzj_ghil.js`（+ `web/galleries/` 图库页面）
+- `ZzjImageLibrary` → `web/zzj_gallery.js`（+ `web/galleries/` 图库页面）
 - `ZzjQwenImagePromptOptimizer` → `web/zzj_qwen_prompt_optimizer.js`
 - `ZzjTextEncodeQwenImage21` → `web/zzj_qwen_text_encode.js`
 - `ZzjPromptImageResolution` → `web/zzj_prompt_image_resolution.js`
@@ -340,7 +340,7 @@ ComfyUI-zzj-nodes/
 
 **运行时联网与安装**
 
-- 除下方 Qwen 节点外，插件不会主动联网；`ZzjImageLibrary` 仅读取本地 `models/GHIL/`，界面中的「原始图库」按钮是浏览器跳转到外部站点（`ai-costume-gallery.pages.dev`）。
+- 除下方 Qwen 节点外，插件不会主动联网；`ZzjImageLibrary` 仅读取本地 `models/zzj_gallery/`，不加载任何外部资源。
 - `ZzjQwenImagePromptOptimizer` 的「一键安装」在用户确认后：请求 `api.github.com` 查询 `JamePeng/llama-cpp-python` 的 releases，选匹配当前系统 / Python / CUDA 的 wheel，然后执行 `python -m pip install --force-reinstall --no-deps diskcache <wheel_url>`。**下载内容未做哈希校验**；如不希望节点触发安装，可手动安装 `llama-cpp-python` 与 `diskcache`，不要点该按钮。
 - 媒体加载（视频/音频）会调用本机 `ffmpeg / ffprobe`（PATH 或 ComfyUI 自带位置，或 `imageio-ffmpeg` 提供的二进制）；媒体库上传接口只写入用户选择的媒体库目录并限制大小。
 - 本插件不包含遥测、统计上报或自动更新机制。

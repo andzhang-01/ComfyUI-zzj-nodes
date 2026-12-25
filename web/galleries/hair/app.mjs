@@ -1,8 +1,8 @@
-import { loadFavorites, setFavorite } from '../../ui/zzj_ghil_favorites.js';
+import { loadFavorites, setFavorite } from '../../ui/zzj_gallery_favorites.js';
 
 (async function () {
   "use strict";
-  let records = window.PORTRAIT_DATA?.records || [];
+  let records = window.ZZJ_PORTRAIT_DATA?.records || [];
   const portrait = location.pathname.split("/").at(-2) === "portrait";
   const typeName = portrait ? "人像" : "发型", field = portrait ? "section" : "hair";
   const builtinLabels = portrait ? { "": "全部人像", face: "正脸参考", styling: "造型参考" } : { "": "全部发型", "ショート": "短发", "ミディアム": "中发", "セミロング": "中长发", "ロング": "长发" };
@@ -12,13 +12,13 @@ import { loadFavorites, setFavorite } from '../../ui/zzj_ghil_favorites.js';
   let favorites = new Set();
   const initial = new URLSearchParams(location.search);
   const state = { hair: initial.get("category") || "", subcategory: "", q: "", favorites: initial.get("favorites") === "true" }; let filtered = [], shown = 0, viewerList = [], viewerIndex = -1;
-  const randomKey = `zzj-ghil-${portrait ? "portrait" : "hair"}-random`;
+  const randomKey = `zzj-gallery-${portrait ? "portrait" : "hair"}-random`;
   let autoRandom = false, orderKey = null, order = new Map();
   let randomExcluded = new Set();
   try { autoRandom = localStorage.getItem(randomKey) === "true"; } catch {}
   $("random-toggle").checked = autoRandom;
   const pageSize = () => Math.max(1, getComputedStyle($("grid")).gridTemplateColumns.split(" ").filter(Boolean).length) * 10;
-  const post = id => { if (window.parent !== window) window.parent.postMessage({ type: "zzj-ghil-select", id, category: state.hair, favorites: state.favorites, section: "all" }, location.origin); };
+  const post = id => { if (window.parent !== window) window.parent.postMessage({ type: "zzj-gallery-select", id, category: state.hair, favorites: state.favorites, section: "all" }, location.origin); };
   function renderControls() { const counts = Object.keys(labels).map(hair => [hair, records.filter(item => !hair || item[field] === hair).length]); $("hair-filters").innerHTML = counts.map(([hair, count]) => `<button type="button" class="hair-chip" data-hair="${escape(hair)}" aria-pressed="${state.hair === hair}">${escape(labels[hair])} <small>${count}</small></button>`).join(""); $("favorite-count").textContent = favorites.size; $("favorite-filter").setAttribute("aria-pressed", String(state.favorites)); }
   async function loadSettings() {
     const response = await fetch("random-categories");
@@ -40,7 +40,7 @@ import { loadFavorites, setFavorite } from '../../ui/zzj_ghil_favorites.js';
       orderKey = null; render();
     } catch (error) { alert(`无法读取随机分类设置：${error.message}`); return; }
     const options = $("random-options"), categories = [...new Set(records.map(item => item[field]).filter(Boolean))];
-    options.innerHTML = categories.map(category => `<label class="zzj-ghil-random-option"><input type="checkbox" value="${escape(category)}"${randomExcluded.has(category) ? "" : " checked"}><span>${escape(labels[category])}</span></label>`).join("");
+    options.innerHTML = categories.map(category => `<label class="zzj-gallery-random-option"><input type="checkbox" value="${escape(category)}"${randomExcluded.has(category) ? "" : " checked"}><span>${escape(labels[category])}</span></label>`).join("");
     $("random-dialog").returnValue = "cancel"; $("random-dialog").showModal();
   }
   $("random-settings").addEventListener("click", openRandomSettings);
@@ -56,11 +56,11 @@ import { loadFavorites, setFavorite } from '../../ui/zzj_ghil_favorites.js';
       if (!response.ok) throw new Error(settings.error);
       randomExcluded = new Set(settings.excluded);
       orderKey = null; render(); $("random-dialog").close();
-      window.parent.postMessage({ type: "zzj-ghil-categories-updated" }, location.origin);
+      window.parent.postMessage({ type: "zzj-gallery-categories-updated" }, location.origin);
     } catch (error) { alert(`无法保存随机分类设置：${error.message}`); }
     finally { button.disabled = false; }
   });
-  function card(item) { const liked = favorites.has(item.id); return `<article class="portrait-card" data-id="${escape(item.id)}"><div class="card-image"><img src="${escape(item.thumb)}" alt="${escape(item.title || item.hair_zh || item.id)}" loading="eager" decoding="async">${portrait ? `<span class="card-type">${escape(item.section_zh)}</span>` : ""}<div class="zzj-ghil-actions"><button type="button" data-use="${escape(item.id)}">使用</button><button type="button" class="card-favorite" data-favorite="${escape(item.id)}" aria-pressed="${liked}"><svg class="zzj-ghil-heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.55 12.9a5.22 5.22 0 0 1 7.45-7.32 5.22 5.22 0 0 1 7.45 7.32L12 20.4Z"/></svg></button></div></div><div class="card-body"><div class="card-heading"><h3>${escape(item.title || item.name_zh || item.id)}</h3></div><div class="card-meta">${item.custom ? `自定义 · ${escape(item[field])}` : `${escape(item.hair_zh || "")} · <code>${escape(item.id)}</code>`}</div></div></article>`; }
+  function card(item) { const liked = favorites.has(item.id); return `<article class="portrait-card" data-id="${escape(item.id)}"><div class="card-image"><img src="${escape(item.thumb)}" alt="${escape(item.title || item.hair_zh || item.id)}" loading="eager" decoding="async">${portrait ? `<span class="card-type">${escape(item.section_zh)}</span>` : ""}<div class="zzj-gallery-actions"><button type="button" data-use="${escape(item.id)}">使用</button><button type="button" class="card-favorite" data-favorite="${escape(item.id)}" aria-pressed="${liked}"><svg class="zzj-gallery-heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.55 12.9a5.22 5.22 0 0 1 7.45-7.32 5.22 5.22 0 0 1 7.45 7.32L12 20.4Z"/></svg></button></div></div><div class="card-body"><div class="card-heading"><h3>${escape(item.title || item.name_zh || item.id)}</h3></div><div class="card-meta">${item.custom ? `自定义 · ${escape(item[field])}` : `${escape(item.hair_zh || "")} · <code>${escape(item.id)}</code>`}</div></div></article>`; }
   function appendPage() {
     const next = Math.min(shown + pageSize(), filtered.length);
     $("grid").insertAdjacentHTML("beforeend", filtered.slice(shown, next).map(card).join(""));
@@ -108,7 +108,7 @@ import { loadFavorites, setFavorite } from '../../ui/zzj_ghil_favorites.js';
     document.querySelectorAll("[data-favorite]").forEach(button => button.setAttribute("aria-pressed", String(favorites.has(button.dataset.favorite))));
     renderControls();
   }
-  function syncViewerFavorite() { const item = viewerList[viewerIndex]; if (!item) return; $("viewer-favorite").innerHTML = `<svg class="zzj-ghil-heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.55 12.9a5.22 5.22 0 0 1 7.45-7.32 5.22 5.22 0 0 1 7.45 7.32L12 20.4Z"/></svg><span>收藏</span>`; $("viewer-favorite").setAttribute("aria-pressed", String(favorites.has(item.id))); $("viewer-favorite").setAttribute("aria-label", favorites.has(item.id) ? "取消收藏" : "收藏"); }
+  function syncViewerFavorite() { const item = viewerList[viewerIndex]; if (!item) return; $("viewer-favorite").innerHTML = `<svg class="zzj-gallery-heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.55 12.9a5.22 5.22 0 0 1 7.45-7.32 5.22 5.22 0 0 1 7.45 7.32L12 20.4Z"/></svg><span>收藏</span>`; $("viewer-favorite").setAttribute("aria-pressed", String(favorites.has(item.id))); $("viewer-favorite").setAttribute("aria-label", favorites.has(item.id) ? "取消收藏" : "收藏"); }
   function openViewer(list, index) { viewerList = list.slice(); viewerIndex = index; const item = list[index]; if (!item) return; $("viewer-image").src = item.full; $("viewer-image").alt = item.title || item.id; $("viewer-title").textContent = item.title || item.name_zh || item.id; $("viewer-id").textContent = item.id; syncViewerFavorite(); $("viewer").showModal(); }
   $("hair-filters").addEventListener("click", event => { const button = event.target.closest("[data-hair]"); if (button) { state.hair = button.dataset.hair; state.subcategory = ""; if (portrait) state.favorites = false; render(); } }); $("favorite-filter").addEventListener("click", () => { state.favorites = !state.favorites; if (portrait) state.hair = ""; render(); }); $("search").addEventListener("input", event => { state.q = event.target.value.trim(); render(); });
   new IntersectionObserver(entries => {
@@ -116,7 +116,7 @@ import { loadFavorites, setFavorite } from '../../ui/zzj_ghil_favorites.js';
   }).observe($("sentinel"));
   $("grid").addEventListener("click", event => { const use = event.target.closest("[data-use]"); if (use) return post(use.dataset.use); const favorite = event.target.closest("[data-favorite]"); if (favorite) return toggleFavorite(favorite.dataset.favorite); const item = event.target.closest("[data-id]"); if (item) openViewer(filtered, filtered.findIndex(row => row.id === item.dataset.id)); });
   $("viewer-close").addEventListener("click", () => $("viewer").close()); $("viewer-prev").addEventListener("click", () => openViewer(viewerList, (viewerIndex + viewerList.length - 1) % viewerList.length)); $("viewer-next").addEventListener("click", () => openViewer(viewerList, (viewerIndex + 1) % viewerList.length)); $("use-portrait").addEventListener("click", () => viewerList[viewerIndex] && post(viewerList[viewerIndex].id)); $("viewer-favorite").addEventListener("click", () => { const item = viewerList[viewerIndex]; if (item) void toggleFavorite(item.id); });
-  window.addEventListener("message", event => { if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== "zzj-ghil-current") return; state.hair = event.data.category || ""; state.subcategory = ""; state.favorites = Boolean(event.data.favorites); render(); });
+  window.addEventListener("message", event => { if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== "zzj-gallery-current") return; state.hair = event.data.category || ""; state.subcategory = ""; state.favorites = Boolean(event.data.favorites); render(); });
   document.title = `zzj · ${typeName}图库`;
   $("hair-filters").setAttribute("aria-label", portrait ? "人像分类" : "发型长度");
   $("search").placeholder = `搜索${typeName}或 ID`;
@@ -125,5 +125,5 @@ import { loadFavorites, setFavorite } from '../../ui/zzj_ghil_favorites.js';
   $("end-note").textContent = `已显示全部${typeName}`;
   try { await Promise.all([loadSettings(), loadFavorites(portrait ? "portrait" : "hair", records).then(ids => { favorites = ids; })]); }
   catch (error) { $("result-count").textContent = `图库设置读取失败：${error.message}`; return; }
-  render(); if (window.parent !== window) window.parent.postMessage({ type: "zzj-ghil-ready" }, location.origin);
+  render(); if (window.parent !== window) window.parent.postMessage({ type: "zzj-gallery-ready" }, location.origin);
 })();

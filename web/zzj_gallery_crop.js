@@ -55,10 +55,10 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
   sample.width = sample.height = 8;
   const sampleContext = sample.getContext("2d", { willReadFrequently: true });
   const panel = document.createElement("div");
-  panel.className = "zzj-ghil-crop-ratios";
+  panel.className = "zzj-gallery-crop-ratios";
   const clearButton = document.createElement("button");
   clearButton.type = "button";
-  clearButton.className = "zzj-ghil-crop-clear";
+  clearButton.className = "zzj-gallery-crop-clear";
   clearButton.textContent = "清除";
   panel.append(clearButton);
   for (const name of ratios) {
@@ -70,16 +70,16 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
   }
   const ratioButtons = [...panel.querySelectorAll("button[data-ratio]")];
   const overlay = document.createElement("div");
-  overlay.className = "zzj-ghil-crop-overlay";
+  overlay.className = "zzj-gallery-crop-overlay";
   const selection = document.createElement("div");
-  selection.className = "zzj-ghil-crop-selection";
-  selection.innerHTML = '<div class="zzj-ghil-crop-thirds"></div><svg class="zzj-ghil-crop-center" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><path d="M12 2v4.5M12 17.5V22M2 12h4.5M17.5 12H22"/><circle class="zzj-ghil-crop-center-dot" cx="12" cy="12" r="1"/></svg>';
+  selection.className = "zzj-gallery-crop-selection";
+  selection.innerHTML = '<div class="zzj-gallery-crop-thirds"></div><svg class="zzj-gallery-crop-center" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><path d="M12 2v4.5M12 17.5V22M2 12h4.5M17.5 12H22"/><circle class="zzj-gallery-crop-center-dot" cx="12" cy="12" r="1"/></svg>';
   const mask = document.createElement("div");
-  mask.className = "zzj-ghil-crop-mask";
+  mask.className = "zzj-gallery-crop-mask";
   overlay.append(mask);
   for (const handle of ["n", "s", "e", "w", "nw", "ne", "sw", "se"]) {
     const element = document.createElement("span");
-    element.className = `zzj-ghil-crop-handle zzj-ghil-crop-${handle}`;
+    element.className = `zzj-gallery-crop-handle zzj-gallery-crop-${handle}`;
     element.dataset.handle = handle;
     selection.append(element);
   }
@@ -101,7 +101,7 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
     ratioButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.ratio === ratioName)));
     selection.hidden = !rect;
     mask.hidden = !rect || drag?.mode === "draw";
-    overlay.classList.toggle("zzj-ghil-crop-drawing", drag?.mode === "draw");
+    overlay.classList.toggle("zzj-gallery-crop-drawing", drag?.mode === "draw");
     if (!original) return;
     if (!rect) { setDimensions(original.naturalWidth, original.naturalHeight); return; }
     const left = clamp(Math.round(rect.x), 0, original.naturalWidth - 1);
@@ -129,14 +129,14 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
       const pixels = sampleContext.getImageData(0, 0, 8, 8).data;
       let brightness = 0;
       for (let i = 0; i < pixels.length; i += 4) brightness += .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2];
-      selection.style.setProperty("--zzj-ghil-crop-center-color", brightness / 64 < 128 ? "#fff" : "#000");
+      selection.style.setProperty("--zzj-gallery-crop-center-color", brightness / 64 < 128 ? "#fff" : "#000");
     }
   }
   function position() {
     if (!editing) return;
     const image = getPreview();
     for (const key of ["left", "top", "width", "height"]) overlay.style[key] = image.style[key];
-    const minTop = box.querySelector(".zzj-ghil-action-row").offsetHeight + 12;
+    const minTop = box.querySelector(".zzj-gallery-action-row").offsetHeight + 12;
     panel.style.top = `${Math.max(minTop, Math.min(parseFloat(image.style.top) - 3, box.clientHeight - panel.offsetHeight - 6))}px`;
     draw();
   }
@@ -173,7 +173,7 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
       w: value.rect[2] * original.naturalWidth, h: value.rect[3] * original.naturalHeight }
       : { x: original.naturalWidth / 6, y: 0, w: original.naturalWidth * 2 / 3, h: original.naturalHeight * 2 / 3 };
     editing = true;
-    root.classList.add("zzj-ghil-cropping");
+    root.classList.add("zzj-gallery-cropping");
     replacePreview(original);
     layout();
   }
@@ -192,7 +192,7 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
     resetCursor();
     if (cancelActiveCrop === cancel) cancelActiveCrop = null;
     if (activeCropKey === keyDown) activeCropKey = null;
-    root.classList.remove("zzj-ghil-cropping");
+    root.classList.remove("zzj-gallery-cropping");
     void displaySaved().catch(showError);
     layout();
   }
@@ -202,7 +202,7 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
     resetCursor();
     if (cancelActiveCrop === cancel) cancelActiveCrop = null;
     if (activeCropKey === keyDown) activeCropKey = null;
-    root.classList.remove("zzj-ghil-cropping");
+    root.classList.remove("zzj-gallery-cropping");
     if (widget) widget.value = "";
     if (original) replacePreview(original);
     layout(); changed();
@@ -233,16 +233,16 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
     return vertical + horizontal;
   }
   function previewArea(event) {
-    return contains(event, box) && event.clientY >= box.querySelector(".zzj-ghil-action-row").getBoundingClientRect().bottom;
+    return contains(event, box) && event.clientY >= box.querySelector(".zzj-gallery-action-row").getBoundingClientRect().bottom;
   }
   function resetCursor() {
-    cursorElement?.classList.remove("zzj-ghil-crop-cursor");
+    cursorElement?.classList.remove("zzj-gallery-crop-cursor");
     cursorElement = null;
   }
   function hoverCursor(event) {
     const owns = ownsEvent(event);
     ratioButtons.forEach(button => {
-      button.classList.toggle("zzj-ghil-ratio-hover", owns && contains(event, button));
+      button.classList.toggle("zzj-gallery-ratio-hover", owns && contains(event, button));
     });
     if (spaceDown || event.buttons & 4 || !owns || !previewArea(event)
       || contains(event, clearButton) || contains(event, panel)) { resetCursor(); return; }
@@ -253,8 +253,8 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
     const inside = rect && contains(event, overlay) && p.x >= rect.x && p.x <= rect.x + rect.w && p.y >= rect.y && p.y <= rect.y + rect.h;
     if (cursorElement !== event.target) resetCursor();
     cursorElement = event.target;
-    cursorElement.style.setProperty("--zzj-ghil-crop-cursor", cursors[handle] || (inside ? "move" : "crosshair"));
-    cursorElement.classList.add("zzj-ghil-crop-cursor");
+    cursorElement.style.setProperty("--zzj-gallery-crop-cursor", cursors[handle] || (inside ? "move" : "crosshair"));
+    cursorElement.classList.add("zzj-gallery-crop-cursor");
   }
   function doubleClick(event) {
     if (spaceDown) return;
@@ -270,7 +270,7 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
     }
     if (!editing || event.button !== 0 || !ownsEvent(event) || !contains(event, box)) return;
     // Leave the gallery button usable; intercept the rest before the graph starts dragging.
-    if (event.target.closest?.(".zzj-ghil-action-row")) { leave(false); return; }
+    if (event.target.closest?.(".zzj-gallery-action-row")) { leave(false); return; }
     stop(event);
     if (contains(event, clearButton)) { clear(); return; }
     const button = ratioButtons.find(button => contains(event, button));
@@ -382,7 +382,7 @@ export function attachCrop({ root, box, widget, ownsEvent, zoomCanvas, getIdenti
       revision++; editing = false; drag = null;
       if (cancelActiveCrop === cancel) cancelActiveCrop = null;
       if (activeCropKey === keyDown) activeCropKey = null;
-      root.classList.remove("zzj-ghil-cropping");
+      root.classList.remove("zzj-gallery-cropping");
       original = image;
       sourceIdentity = image ? { ...getIdentity() } : null;
       if (image && widget?.value && !saved()) widget.value = "";

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """zzj小红点注释：画布注释节点，由前端渲染为红点 + 可展开便签。
 
-参考 Time-image 的 TimePinNote 交互思路，按 zzj 规范独立重写实现。
+按 zzj 规范独立重写实现（交互思路来源署名见 NOTICE）。
 前端 web/zzj_pin_note.js 负责顶层 DOM 渲染、展开/编辑/设置与节点吸附。
 """
 

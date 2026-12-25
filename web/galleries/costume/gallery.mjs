@@ -1,19 +1,19 @@
 'use strict';
-import { loadFavorites, setFavorite } from '../../ui/zzj_ghil_favorites.js';
+import { loadFavorites, setFavorite } from '../../ui/zzj_gallery_favorites.js';
 const $ = (id) => document.getElementById(id);
 const initial = new URLSearchParams(location.search);
 let records = [], filtered = [], category = initial.get('category') || '', subcategory = '', shown = 0, current = 0;
 let viewerList = [];
 let autoRandom = false, orderKey = null, order = new Map();
 let randomExcluded = new Set();
-try { autoRandom = localStorage.getItem('zzj-ghil-costume-random') === 'true'; } catch {}
+try { autoRandom = localStorage.getItem('zzj-gallery-costume-random') === 'true'; } catch {}
 $('random-toggle').checked = autoRandom;
 const pageSize = () => Math.max(1, getComputedStyle($('grid')).gridTemplateColumns.split(' ').filter(Boolean).length) * 10;
 let selectedId = '';
 let favoritesOnly = initial.get('favorites') === 'true';
 let favorites = new Set();
 function select(id) {
-  if (window.parent !== window) window.parent.postMessage({type: 'zzj-ghil-select', id, category, favorites: favoritesOnly}, location.origin);
+  if (window.parent !== window) window.parent.postMessage({type: 'zzj-gallery-select', id, category, favorites: favoritesOnly}, location.origin);
 }
 async function toggleFavorite(id) {
   try { favorites = await setFavorite('costume', id); }
@@ -50,7 +50,7 @@ async function openRandomSettings() {
   catch (error) { alert(`无法读取随机分类设置：${error.message}`); return; }
   const categories = [...new Set(records.map(row => row.分类).filter(Boolean))];
   const options = $('random-options');
-  options.replaceChildren(...categories.map(category => { const label = element('label', undefined, 'zzj-ghil-random-option'); const input = element('input'); input.type = 'checkbox'; input.value = category; input.checked = !randomExcluded.has(category); label.append(input, element('span', category)); return label; }));
+  options.replaceChildren(...categories.map(category => { const label = element('label', undefined, 'zzj-gallery-random-option'); const input = element('input'); input.type = 'checkbox'; input.value = category; input.checked = !randomExcluded.has(category); label.append(input, element('span', category)); return label; }));
   $('random-dialog').returnValue = 'cancel';
   $('random-dialog').showModal();
 }
@@ -67,7 +67,7 @@ $('random-dialog').querySelector('form').addEventListener('submit', async event 
     if (!response.ok) throw new Error(settings.error);
     randomExcluded = new Set(settings.excluded);
     orderKey = null; applyFilters(); $('random-dialog').close();
-    window.parent.postMessage({ type: 'zzj-ghil-categories-updated' }, location.origin);
+    window.parent.postMessage({ type: 'zzj-gallery-categories-updated' }, location.origin);
   } catch (error) { alert(`无法保存随机分类设置：${error.message}`); }
   finally { button.disabled = false; }
 });
@@ -118,15 +118,15 @@ function appendPage() {
     const heading = element('div', undefined, 'card-heading');
     heading.append(element('h3', r.title ?? r.id), element('span', r.custom ? `自定义 · ${r.分类}` : r.分类, 'card-cat'));
     info.append(heading);
-    const picture = element('div', undefined, 'zzj-ghil-costume-image card-image');
-    const actions = element('div', undefined, 'zzj-ghil-actions');
+    const picture = element('div', undefined, 'zzj-gallery-costume-image card-image');
+    const actions = element('div', undefined, 'zzj-gallery-actions');
     const use = element('button', '使用');
     use.type = 'button';
     use.dataset.use = r.id;
     use.addEventListener('click', event => { event.stopPropagation(); select(r.id); });
-    const favorite = element('button', undefined, 'zzj-ghil-heart');
+    const favorite = element('button', undefined, 'zzj-gallery-heart');
     favorite.type = 'button'; favorite.dataset.favorite = r.id;
-    favorite.innerHTML = '<svg class="zzj-ghil-heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.55 12.9a5.22 5.22 0 0 1 7.45-7.32 5.22 5.22 0 0 1 7.45 7.32L12 20.4Z"/></svg>';
+    favorite.innerHTML = '<svg class="zzj-gallery-heart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.55 12.9a5.22 5.22 0 0 1 7.45-7.32 5.22 5.22 0 0 1 7.45 7.32L12 20.4Z"/></svg>';
     favorite.setAttribute('aria-label', favorites.has(r.id) ? '取消收藏' : '收藏');
     favorite.setAttribute('aria-pressed', String(favorites.has(r.id)));
     favorite.addEventListener('click', event => { event.stopPropagation(); toggleFavorite(r.id); });
@@ -170,7 +170,7 @@ function syncViewerFavorite() {
 $('viewer-favorite').addEventListener('click', () => toggleFavorite(viewerList[current].id));
 $('random-toggle').addEventListener('change', event => {
   autoRandom = event.target.checked;
-  try { localStorage.setItem('zzj-ghil-costume-random', String(autoRandom)); } catch {}
+  try { localStorage.setItem('zzj-gallery-costume-random', String(autoRandom)); } catch {}
   orderKey = null;
   applyFilters();
 });
@@ -223,9 +223,9 @@ async function init() {
   try {
     await loadData();
     applyFilters();
-    if (window.parent !== window) window.parent.postMessage({ type: 'zzj-ghil-ready' }, location.origin);
+    if (window.parent !== window) window.parent.postMessage({ type: 'zzj-gallery-ready' }, location.origin);
   } catch (error) {
-    $('status').textContent = '数据加载失败，请检查 models/GHIL/costume/data 和完整素材目录。';
+    $('status').textContent = '数据加载失败，请检查 models/zzj_gallery/costume/data 和完整素材目录。';
     console.error('服装数据加载失败', error);
   }
 }
@@ -235,7 +235,7 @@ $('use-costume').addEventListener('click', () => {
   if (viewerList[current]) select(viewerList[current].id);
 });
 window.addEventListener('message', (event) => {
-  if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'zzj-ghil-current') return;
+  if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'zzj-gallery-current') return;
   const id = event.data.id;
   if (typeof event.data.category === 'string') { category = event.data.category; subcategory = ''; }
   if (typeof event.data.favorites === 'boolean') favoritesOnly = event.data.favorites;

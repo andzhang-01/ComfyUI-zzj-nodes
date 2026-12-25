@@ -170,10 +170,10 @@
 </dialog>
 
 <script type="module">
-import { loadFavorites, setFavorite } from "../ui/zzj_ghil_favorites.js";
+import { loadFavorites, setFavorite } from "../ui/zzj_gallery_favorites.js";
 
 const ANGLES = ["正面", "俯视", "仰视", "侧面", "斜侧"];
-const STORE_RANDOM = "zzj-ghil-pose-random";
+const STORE_RANDOM = "zzj-gallery-pose-random";
 const $ = (sel) => document.querySelector(sel);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Number(n).toLocaleString("zh-CN");
@@ -459,7 +459,7 @@ function stepPose(delta) {
 
 function selectPose(id) {
   if (window.parent !== window) {
-    window.parent.postMessage({ type: "zzj-ghil-select", id, category: state.line, favorites: state.favoritesOnly }, location.origin);
+    window.parent.postMessage({ type: "zzj-gallery-select", id, category: state.line, favorites: state.favoritesOnly }, location.origin);
   } else {
     $("#usePose").textContent = "姿势 ID：" + id;
   }
@@ -482,7 +482,7 @@ async function saveRandomSettings() {
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
   randomExcluded = new Set(data.excluded);
-  if (window.parent !== window) window.parent.postMessage({ type: "zzj-ghil-categories-updated" }, location.origin);
+  if (window.parent !== window) window.parent.postMessage({ type: "zzj-gallery-categories-updated" }, location.origin);
   render();
 }
 
@@ -625,7 +625,7 @@ $("#randomDialog").addEventListener("close", async () => {
 window.addEventListener("message", (event) => {
   if (event.origin !== location.origin || event.source !== window.parent) return;
   const data = event.data;
-  if (!data || data.type !== "zzj-ghil-current") return;
+  if (!data || data.type !== "zzj-gallery-current") return;
   if (typeof data.category === "string") {
     state.line = lines.includes(data.category) ? data.category : "";
     state.category = "";
@@ -650,14 +650,14 @@ async function boot() {
   favorites = await loadFavorites("pose", data);
   prepare(data);
   render();
-  if (window.parent !== window) window.parent.postMessage({ type: "zzj-ghil-ready" }, location.origin);
+  if (window.parent !== window) window.parent.postMessage({ type: "zzj-gallery-ready" }, location.origin);
 }
 
 boot().catch((error) => {
   console.error(error);
   $("#resultCount").textContent = "图库加载失败";
   $("#grid").innerHTML = `<div class="empty"><h3>无法读取姿势数据</h3>` +
-    `<p>请检查 models/GHIL/pose/data/pose-zh.json 是否存在（${esc(error.message)}）。</p>` +
+    `<p>请检查 models/zzj_gallery/pose/data/pose-zh.json 是否存在（${esc(error.message)}）。</p>` +
     `<button class="btn" type="button" onclick="location.reload()">重新加载</button></div>`;
 });
 </script>

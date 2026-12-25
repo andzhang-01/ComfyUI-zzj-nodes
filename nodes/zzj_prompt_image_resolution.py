@@ -8,8 +8,7 @@ zzj提示词+图像+分辨率（ZzjPromptImageResolution）
 - 分辨率支持 边长像素 / 自定义宽高 / 百万像素 三种模式，可选「使用图像 1 分辨率」。
 - 输出 width / height / prompt + image_1..image_10。
 
-交互思路参考 Time-image（https://github.com/shiguanggougouo/Time-image）
-的 PromptImageResolution 独立实现。
+交互思路参考同类节点，按 zzj 规范独立实现（来源署名见 NOTICE）。
 """
 
 import json
