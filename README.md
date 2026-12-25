@@ -5,7 +5,7 @@
 - **后端节点总数：55**（54 经典 + 1 V3 图库）
 - **分类数：9**
 - 节点 ID 统一 `Zzj` 前缀；完整可搜索清单见 `zzj节点总览.html`
-- **版本：1.0.0** · 更新记录见 [CHANGELOG.md](CHANGELOG.md) · 许可见 [LICENSE](LICENSE) / [NOTICE](NOTICE)
+- **版本：1.0.0** · 许可见 [LICENSE](LICENSE) / [NOTICE](NOTICE)
 
 > **English summary** — `zzj-nodes` is a ComfyUI custom node pack (55 nodes) covering image loading/saving/compare, image & mask scaling/cropping tools, a LoRA manager, Qwen prompt optimizer / text-encode nodes, and logic/slider/math/annotation utilities. Categories: `zzj/*`. Install via ComfyUI Manager / `comfy node install zzj-nodes`, or clone into `ComfyUI/custom_nodes/`. Nodes are Windows-friendly but only the RAM cleanup and native clipboard features are Windows-specific; see the safety notes (section 7) for local-only HTTP routes and the optional runtime pip install used by the Qwen optimizer node.
 
