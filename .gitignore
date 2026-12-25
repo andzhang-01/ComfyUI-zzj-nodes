@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# 运行时生成的用户配置（不应提交，已迁移到 ComfyUI user 目录）
+favorites.json
+random_categories.json

@@ -1,0 +1,35 @@
+ComfyUI-zzj-nodes 第三方组件与来源说明（NOTICE）
+================================================
+
+一、随包分发的第三方前端代码
+---------------------------
+1. web/pinyin-pro.esm.js
+   来源：pinyin-pro（https://github.com/zh-lx/pinyin-pro），MIT License
+   用途：节点搜索的中文拼音匹配；原文件未保留版权头，本 NOTICE 作为补充声明。
+
+2. web/galleries/costume/marked.mjs
+   来源：marked v17.0.5（https://github.com/markedjs/marked），MIT License
+   版权：Copyright (c) 2018-2026, MarkedJS；Copyright (c) 2011-2018, Christopher Jeffrey。
+   文件头版权声明已保留。
+
+3. web/galleries/ 下的图库页面（gallery.html / *.mjs / *.css）
+   参考自 Deeyu/ai-costume-gallery-zh（https://github.com/Deeyu/ai-costume-gallery-zh）
+   及 https://ai-costume-gallery.pages.dev/ 的界面与交互风格，部分页面为本包重写。
+   原仓库未声明开源许可，公开发布前需确认原作者授权，或移除相关页面/链接。
+
+二、节点实现来源
+---------------
+本包节点由以下插件的思路与实现整理、改写而来：
+- 小珠光
+- 孤海工具箱（GoohaiTools）
+- Comfyui-Memory_Cleanup
+- lg_tools（LAOGOU）
+- 孤海图库（Goohai-ImageLibrary-Comfyui）
+- Time-image（https://github.com/shiguanggougouo/Time-image）：仅参考交互思路，独立重写，未拷贝源码
+
+请在上架前逐一核对上述上游插件的许可条款；若上游为 GPL 等强著佐权许可，
+本包的 LICENSE（当前为 MIT）需相应调整，且不可声明为 MIT。
+
+三、外部数据（不随包分发）
+-------------------------
+ZzjImageLibrary 依赖 models/GHIL/ 下的 GHIL 图库数据，用户需自行准备。

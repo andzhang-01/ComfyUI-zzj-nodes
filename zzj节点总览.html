@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ComfyUI-zzj-nodes 节点总览</title>
+<style>
+:root {
+  --bg:#0f1420; --panel:#171e2e; --panel2:#1e2740; --line:#2a3550;
+  --text:#e8edf7; --muted:#9aa7c2; --accent:#4f8cff; --ok:#3ddc97;
+}
+* { box-sizing:border-box; }
+body { margin:0; font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6; }
+header { padding:36px 32px 20px; border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#141c30,#0f1420); }
+h1 { margin:0 0 6px; font-size:26px; letter-spacing:.5px; }
+.sub { color:var(--muted); font-size:14px; }
+.stats { display:flex; gap:18px; margin-top:18px; flex-wrap:wrap; }
+.stat { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  padding:10px 16px; }
+.stat b { display:block; font-size:22px; color:var(--accent); }
+.stat span { color:var(--muted); font-size:12px; }
+.toolbar { position:sticky; top:0; z-index:10; padding:14px 32px; background:rgba(15,20,32,.92);
+  backdrop-filter:blur(8px); border-bottom:1px solid var(--line); display:flex; gap:10px;
+  flex-wrap:wrap; align-items:center; }
+#search { flex:1; min-width:220px; padding:10px 14px; border-radius:8px; border:1px solid var(--line);
+  background:var(--panel2); color:var(--text); font-size:14px; outline:none; }
+#search:focus { border-color:var(--accent); }
+.chip { border:1px solid var(--line); background:var(--panel); color:var(--muted);
+  border-radius:999px; padding:7px 12px; font-size:13px; cursor:pointer; }
+.chip span { color:var(--muted); margin-left:4px; font-size:11px; }
+.chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.chip.active span { color:#fff; }
+main { padding:8px 32px 40px; }
+.cat { margin-top:26px; }
+.cat h2 { font-size:17px; color:var(--text); border-left:4px solid var(--accent);
+  padding-left:10px; margin:0 0 10px; }
+.cat .cnt { margin-left:8px; font-size:12px; color:var(--muted); font-weight:normal; }
+table { width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line);
+  border-radius:10px; overflow:hidden; }
+th,td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); font-size:13.5px; }
+th { background:var(--panel2); color:var(--muted); font-weight:600; white-space:nowrap; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover { background:#1d2740; }
+td.id { font-family:"JetBrains Mono",Consolas,monospace; color:#8fd3ff; white-space:nowrap; }
+td.name { color:var(--text); font-weight:500; white-space:nowrap; }
+td.desc { color:#b9c4dc; }
+.empty { display:none; color:var(--muted); text-align:center; padding:40px; }
+footer { padding:24px 32px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); }
+@media (max-width:720px) { header,.toolbar,main,footer { padding-left:16px; padding-right:16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ComfyUI-zzj-nodes 节点总览</h1>
+  <div class="sub">统一 zzj 标识的 ComfyUI 节点包</div>
+  <div class="stats">
+    <div class="stat"><b>55</b><span>后端节点总数</span></div>
+    <div class="stat"><b>9</b><span>分类数</span></div>
+    <div class="stat"><b>54 + 1</b><span>经典节点 + V3 图库</span></div>
+    <div class="stat"><b>2026-12-25</b><span>更新日期</span></div>
+  </div>
+</header>
+<div class="toolbar">
+  <input id="search" type="text" placeholder="搜索节点 ID / 显示名 / 说明…">
+  <button class="chip active" data-filter="all">全部<span>57</span></button><button class="chip" data-filter="zzj/图片">zzj/图片<span>21</span></button><button class="chip" data-filter="zzj/遮罩">zzj/遮罩<span>12</span></button><button class="chip" data-filter="zzj/Qwen">zzj/Qwen<span>3</span></button><button class="chip" data-filter="zzj/逻辑">zzj/逻辑<span>10</span></button><button class="chip" data-filter="zzj/数值">zzj/数值<span>4</span></button><button class="chip" data-filter="zzj/模型">zzj/模型<span>2</span></button><button class="chip" data-filter="zzj/内存">zzj/内存<span>2</span></button><button class="chip" data-filter="zzj/其他">zzj/其他<span>1</span></button><button class="chip" data-filter="zzj/注释">zzj/注释<span>3</span></button>
+</div>
+<main>
+  <section class="cat" data-cat="zzj/图片"><h2>zzj/图片<span class="cnt">20</span></h2><table><thead><tr><th>节点ID</th><th>显示名</th><th>说明</th></tr></thead><tbody><tr data-search="zzjimageloader zzj图像加载器（高级） 高级图像加载器：支持视频/音频抽帧、媒体库、透明通道回读" data-cat="zzj/图片"><td class="id">ZzjImageLoader</td><td class="name">zzj图像加载器（高级）</td><td class="desc">高级图像加载器：支持视频/音频抽帧、媒体库、透明通道回读</td></tr><tr data-search="zzjimagesave zzj图像保存 图像保存（含原生剪贴板复制）" data-cat="zzj/图片"><td class="id">ZzjImageSave</td><td class="name">zzj图像保存</td><td class="desc">图像保存（含原生剪贴板复制）</td></tr><tr data-search="zzjimagesavecustom zzj图像保存（高级） 图像保存（高级）：自定义路径/格式" data-cat="zzj/图片"><td class="id">ZzjImageSaveCustom</td><td class="name">zzj图像保存（高级）</td><td class="desc">图像保存（高级）：自定义路径/格式</td></tr><tr data-search="zzjimagecompare zzj图像对比 图像对比：并排/混合对比" data-cat="zzj/图片"><td class="id">ZzjImageCompare</td><td class="name">zzj图像对比</td><td class="desc">图像对比：并排/混合对比</td></tr><tr data-search="zzjimagecomparecustom zzj图像对比（高级） 图像对比（高级）" data-cat="zzj/图片"><td class="id">ZzjImageCompareCustom</td><td class="name">zzj图像对比（高级）</td><td class="desc">图像对比（高级）</td></tr><tr data-search="zzjimagesize zzj获取尺寸 获取图片/遮罩宽高尺寸" data-cat="zzj/图片"><td class="id">ZzjImageSize</td><td class="name">zzj获取尺寸</td><td class="desc">获取图片/遮罩宽高尺寸</td></tr><tr data-search="zzjimagescalebyaspectratiov2 zzj图片缩放高速版 按宽高比目标尺寸缩放（letterbox/crop/fill）" data-cat="zzj/图片"><td class="id">ZzjImageScaleByAspectRatioV2</td><td class="name">zzj图片缩放高速版</td><td class="desc">按宽高比目标尺寸缩放（letterbox/crop/fill）</td></tr><tr data-search="zzjloadimage zzj加载图像 标准加载图像：透明通道/clipspace 回读/裁剪" data-cat="zzj/图片"><td class="id">ZzjLoadImage</td><td class="name">zzj加载图像</td><td class="desc">标准加载图像：透明通道/clipspace 回读/裁剪</td></tr><tr data-search="zzjloadbatchimage zzj加载批次图像 批次图像加载：exif 校正/格式筛选/递增" data-cat="zzj/图片"><td class="id">ZzjLoadBatchImage</td><td class="name">zzj加载批次图像</td><td class="desc">批次图像加载：EXIF 校正/格式筛选/递增</td></tr><tr data-search="zzjimagesaveadvanced zzj图像保存（自定义） 图像保存（自定义）：路径/格式/dpi/序号/透传" data-cat="zzj/图片"><td class="id">ZzjImageSaveAdvanced</td><td class="name">zzj图像保存（自定义）</td><td class="desc">图像保存（自定义）：路径/格式/DPI/序号/透传</td></tr><tr data-search="zzjimagescalev2 zzj图像缩放v2 图像缩放 v2" data-cat="zzj/图片"><td class="id">ZzjImageScaleV2</td><td class="name">zzj图像缩放V2</td><td class="desc">图像缩放 V2</td></tr><tr data-search="zzjlongshortedge zzj长边短边 按长边/短边缩放" data-cat="zzj/图片"><td class="id">ZzjLongShortEdge</td><td class="name">zzj长边短边</td><td class="desc">按长边/短边缩放</td></tr><tr data-search="zzjimagescalerange zzj图像缩放（范围） 把图像/遮罩尺寸限制到指定范围" data-cat="zzj/图片"><td class="id">ZzjImageScaleRange</td><td class="name">zzj图像缩放（范围）</td><td class="desc">把图像/遮罩尺寸限制到指定范围</td></tr><tr data-search="zzjimagescalepixel zzj图像缩放按像素 图像缩放（按像素）" data-cat="zzj/图片"><td class="id">ZzjImageScalePixel</td><td class="name">zzj图像缩放按像素</td><td class="desc">图像缩放（按像素）</td></tr><tr data-search="zzjratioresolution zzj比例与分辨率 比例与分辨率" data-cat="zzj/图片"><td class="id">ZzjRatioResolution</td><td class="name">zzj比例与分辨率</td><td class="desc">比例与分辨率</td></tr><tr data-search="zzjimagelibrary zzj加载图库 加载图库（v3）：预览/随机/分类/收藏/裁剪" data-cat="zzj/图片"><td class="id">ZzjImageLibrary</td><td class="name">zzj加载图库</td><td class="desc">加载图库（V3）：预览/随机/分类/收藏/裁剪</td></tr><tr data-search="zzjpromptimageresolution zzj提示词+图像+分辨率 提示词 + 最多 10 张参考图 + 出图分辨率三合一" data-cat="zzj/图片"><td class="id">ZzjPromptImageResolution</td><td class="name">zzj提示词+图像+分辨率</td><td class="desc">提示词 + 最多 10 张参考图 + 出图分辨率三合一</td></tr><tr data-search="zzjmultiimagecompare zzj多图对比 末端显示节点：只接一张对比图，原生预览显示" data-cat="zzj/图片"><td class="id">ZzjMultiImageCompare</td><td class="name">zzj多图对比</td><td class="desc">末端显示节点：只接一张对比图，原生预览显示</td></tr><tr data-search="zzjmultiimagelayout zzj多图排版 多图横向拼接，每张图下方显示说明文字" data-cat="zzj/图片"><td class="id">ZzjMultiImageLayout</td><td class="name">zzj多图排版</td><td class="desc">多图横向拼接，每张图下方显示说明文字</td></tr><tr data-search="zzjnullsafebatch zzj空值安全批量图像 合并多路图像，跳过空通道，全空返回 64x64 占位图" data-cat="zzj/图片"><td class="id">ZzjNullSafeBatch</td><td class="name">zzj空值安全批量图像</td><td class="desc">合并多路图像，跳过空通道，全空返回 64x64 占位图</td></tr></tbody></table></section><section class="cat" data-cat="zzj/遮罩"><h2>zzj/遮罩<span class="cnt">12</span></h2><table><thead><tr><th>节点ID</th><th>显示名</th><th>说明</th></tr></thead><tbody><tr data-search="zzjmaskanalysis zzj遮罩分析 遮罩分析：上下左右扩展/收缩百分比" data-cat="zzj/遮罩"><td class="id">ZzjMaskAnalysis</td><td class="name">zzj遮罩分析</td><td class="desc">遮罩分析：上下左右扩展/收缩百分比</td></tr><tr data-search="zzjmaskdetect zzj遮罩检测 遮罩检测：是否存在遮罩" data-cat="zzj/遮罩"><td class="id">ZzjMaskDetect</td><td class="name">zzj遮罩检测</td><td class="desc">遮罩检测：是否存在遮罩</td></tr><tr data-search="zzjmaskcrop zzj遮罩裁剪 遮罩裁剪：图像+遮罩+边界遮罩" data-cat="zzj/遮罩"><td class="id">ZzjMaskCrop</td><td class="name">zzj遮罩裁剪</td><td class="desc">遮罩裁剪：图像+遮罩+边界遮罩</td></tr><tr data-search="zzjmaskcropv2 zzj遮罩裁剪v2 遮罩裁剪 v2（seam）" data-cat="zzj/遮罩"><td class="id">ZzjMaskCropV2</td><td class="name">zzj遮罩裁剪V2</td><td class="desc">遮罩裁剪 V2（SEAM）</td></tr><tr data-search="zzjcroprestore zzj裁剪恢复 裁剪恢复" data-cat="zzj/遮罩"><td class="id">ZzjCropRestore</td><td class="name">zzj裁剪恢复</td><td class="desc">裁剪恢复</td></tr><tr data-search="zzjmaskalign zzj遮罩对齐v2 遮罩对齐 v2" data-cat="zzj/遮罩"><td class="id">ZzjMaskAlign</td><td class="name">zzj遮罩对齐v2</td><td class="desc">遮罩对齐 v2</td></tr><tr data-search="zzjmaskcenteralign zzj遮罩中心对齐 遮罩中心对齐" data-cat="zzj/遮罩"><td class="id">ZzjMaskCenterAlign</td><td class="name">zzj遮罩中心对齐</td><td class="desc">遮罩中心对齐</td></tr><tr data-search="zzjmaskratio zzj遮罩比例计算 遮罩比例计算" data-cat="zzj/遮罩"><td class="id">ZzjMaskRatio</td><td class="name">zzj遮罩比例计算</td><td class="desc">遮罩比例计算</td></tr><tr data-search="zzjmaskblend zzj遮罩混合运算 遮罩混合运算" data-cat="zzj/遮罩"><td class="id">ZzjMaskBlend</td><td class="name">zzj遮罩混合运算</td><td class="desc">遮罩混合运算</td></tr><tr data-search="zzjmaskgrowthblur zzj遮罩模糊生长按比例 遮罩模糊生长按比例" data-cat="zzj/遮罩"><td class="id">ZzjMaskGrowthBlur</td><td class="name">zzj遮罩模糊生长按比例</td><td class="desc">遮罩模糊生长按比例</td></tr><tr data-search="zzjmaskcornerfixer zzj遮罩圆角消除 消除遮罩圆角，保持四边并还原折角" data-cat="zzj/遮罩"><td class="id">ZzjMaskCornerFixer</td><td class="name">zzj遮罩圆角消除</td><td class="desc">消除遮罩圆角，保持四边并还原折角</td></tr><tr data-search="zzjmasktopexpansion zzj头顶遮罩 头顶遮罩" data-cat="zzj/遮罩"><td class="id">ZzjMaskTopExpansion</td><td class="name">zzj头顶遮罩</td><td class="desc">头顶遮罩</td></tr></tbody></table></section><section class="cat" data-cat="zzj/Qwen"><h2>zzj/Qwen<span class="cnt">3</span></h2><table><thead><tr><th>节点ID</th><th>显示名</th><th>说明</th></tr></thead><tbody><tr data-search="zzjqwenimagepromptoptimizer zzj qwen提示词优化 qwen image 2.1 提示词优化（llama-cpp）" data-cat="zzj/Qwen"><td class="id">ZzjQwenImagePromptOptimizer</td><td class="name">zzj Qwen提示词优化</td><td class="desc">Qwen Image 2.1 提示词优化（llama-cpp）</td></tr><tr data-search="zzjtextencodeqwenimage21 zzj qwen文本编码 qwen image 2.1 文本编码（稳定参考图槽位）" data-cat="zzj/Qwen"><td class="id">ZzjTextEncodeQwenImage21</td><td class="name">zzj Qwen文本编码</td><td class="desc">Qwen Image 2.1 文本编码（稳定参考图槽位）</td></tr><tr data-search="zzjrestoreqwenimage21 zzj qwen还原 还原 qwen 文本编码 gh 填充加的黑画布" data-cat="zzj/Qwen"><td class="id">ZzjRestoreQwenImage21</td><td class="name">zzj Qwen还原</td><td class="desc">还原 Qwen 文本编码 GH 填充加的黑画布</td></tr></tbody></table></section><section class="cat" data-cat="zzj/逻辑"><h2>zzj/逻辑<span class="cnt">10</span></h2><table><thead><tr><th>节点ID</th><th>显示名</th><th>说明</th></tr></thead><tbody><tr data-search="zzjselector zzj选择器（高级） 选择器（高级）：多条件筛选" data-cat="zzj/逻辑"><td class="id">ZzjSelector</td><td class="name">zzj选择器（高级）</td><td class="desc">选择器（高级）：多条件筛选</td></tr><tr data-search="zzjbooleanselector zzj布尔 布尔选择器" data-cat="zzj/逻辑"><td class="id">ZzjBooleanSelector</td><td class="name">zzj布尔</td><td class="desc">布尔选择器</td></tr><tr data-search="zzjboolnot zzj反向布尔 布尔取反" data-cat="zzj/逻辑"><td class="id">ZzjBoolNot</td><td class="name">zzj反向布尔</td><td class="desc">布尔取反</td></tr><tr data-search="zzjboolswitch zzj布尔开关 布尔开关" data-cat="zzj/逻辑"><td class="id">ZzjBoolSwitch</td><td class="name">zzj布尔开关</td><td class="desc">布尔开关</td></tr><tr data-search="zzjanyswitch zzj任意切换 任意切换（16 路动态插槽）" data-cat="zzj/逻辑"><td class="id">ZzjAnySwitch</td><td class="name">zzj任意切换</td><td class="desc">任意切换（16 路动态插槽）</td></tr><tr data-search="zzjanyexists zzj万能是否存在 万能是否存在" data-cat="zzj/逻辑"><td class="id">ZzjAnyExists</td><td class="name">zzj万能是否存在</td><td class="desc">万能是否存在</td></tr><tr data-search="zzjrouteblocker zzj路由阻断 路由阻断" data-cat="zzj/逻辑"><td class="id">ZzjRouteBlocker</td><td class="name">zzj路由阻断</td><td class="desc">路由阻断</td></tr><tr data-search="zzjignoregroups zzj忽略多组 忽略多组：控制各编组的忽略/旁路状态" data-cat="zzj/逻辑"><td class="id">ZzjIgnoreGroups</td><td class="name">zzj忽略多组</td><td class="desc">忽略多组：控制各编组的忽略/旁路状态</td></tr><tr data-search="zzjlazyswitch1way zzj惰性开关 惰性开关（单路）：只执行选中分支" data-cat="zzj/逻辑"><td class="id">ZzjLazySwitch1way</td><td class="name">zzj惰性开关</td><td class="desc">惰性开关（单路）：只执行选中分支</td></tr><tr data-search="zzjlazyswitch2way zzj惰性开关双路 惰性开关（双路）：成对切换两条数据流" data-cat="zzj/逻辑"><td class="id">ZzjLazySwitch2way</td><td class="name">zzj惰性开关双路</td><td class="desc">惰性开关（双路）：成对切换两条数据流</td></tr></tbody></table></section><section class="cat" data-cat="zzj/数值"><h2>zzj/数值<span class="cnt">4</span></h2><table><thead><tr><th>节点ID</th><th>显示名</th><th>说明</th></tr></thead><tbody><tr data-search="zzjuniversalslider zzj万能滑条 万能滑条：宽范围浮点/整数滑条" data-cat="zzj/数值"><td class="id">ZzjUniversalSlider</td><td class="name">zzj万能滑条</td><td class="desc">万能滑条：宽范围浮点/整数滑条</td></tr><tr data-search="zzjmathexpression zzj数学运算 数学运算" data-cat="zzj/数值"><td class="id">ZzjMathExpression</td><td class="name">zzj数学运算</td><td class="desc">数学运算</td></tr><tr data-search="zzjfloatslider zzj浮点滑条 浮点滑条（0-1）" data-cat="zzj/数值"><td class="id">ZzjFloatSlider</td><td class="name">zzj浮点滑条</td><td class="desc">浮点滑条（0-1）</td></tr><tr data-search="zzjfloatslider02 zzj浮点滑条 0-2 浮点滑条（0-2）" data-cat="zzj/数值"><td class="id">ZzjFloatSlider02</td><td class="name">zzj浮点滑条 0-2</td><td class="desc">浮点滑条（0-2）</td></tr></tbody></table></section><section class="cat" data-cat="zzj/模型"><h2>zzj/模型<span class="cnt">1</span></h2><table><thead><tr><th>节点ID</th><th>显示名</th><th>说明</th></tr></thead><tbody><tr data-search="zzjloramanager zzj lora 管理加载器 lora 管理加载器" data-cat="zzj/模型"><td class="id">ZzjLoraManager</td><td class="name">zzj LoRA 管理加载器</td><td class="desc">LoRA 管理加载器</td></tr></tbody></table></section><section class="cat" data-cat="zzj/内存"><h2>zzj/内存<span class="cnt">2</span></h2><table><thead><tr><th>节点ID</th><th>显示名</th><th>说明</th></tr></thead><tbody><tr data-search="zzjvramcleanup zzj显存清理 显存清理：卸载模型 + 清理显存缓存" data-cat="zzj/内存"><td class="id">ZzjVRAMCleanup</td><td class="name">zzj显存清理</td><td class="desc">显存清理：卸载模型 + 清理显存缓存</td></tr><tr data-search="zzjramcleanup zzj内存清理 内存清理：清理文件缓存/进程内存/未用 dll" data-cat="zzj/内存"><td class="id">ZzjRAMCleanup</td><td class="name">zzj内存清理</td><td class="desc">内存清理：清理文件缓存/进程内存/未用 DLL</td></tr></tbody></table></section><section class="cat" data-cat="zzj/其他"><h2>zzj/其他<span class="cnt">1</span></h2><table><thead><tr><th>节点ID</th><th>显示名</th><th>说明</th></tr></thead><tbody><tr data-search="zzjbigdisplay zzj展示任意 a/b 两路输入、输出原样透传；显示区点击切换 a/b" data-cat="zzj/其他"><td class="id">ZzjBigDisplay</td><td class="name">zzj展示任意</td><td class="desc">A/B 两路输入、输出原样透传；显示区点击切换 A/B</td></tr></tbody></table></section><section class="cat" data-cat="zzj/注释"><h2>zzj/注释<span class="cnt">3</span></h2><table><thead><tr><th>节点ID</th><th>显示名</th><th>说明</th></tr></thead><tbody><tr data-search="zzjtextlabel zzj文字标签 透明文字标签：双击编辑、右键属性、拖拽调字号" data-cat="zzj/注释"><td class="id">ZzjTextLabel</td><td class="name">zzj文字标签</td><td class="desc">透明文字标签：双击编辑、右键属性、拖拽调字号</td></tr><tr data-search="zzjpinnote zzj小红点注释 小红点注释：点击展开、双击编辑、可吸附节点" data-cat="zzj/注释"><td class="id">ZzjPinNote</td><td class="name">zzj小红点注释</td><td class="desc">小红点注释：点击展开、双击编辑、可吸附节点</td></tr><tr data-search="zzjnote zzj注释 画布注释（前端虚拟节点，无后端）" data-cat="zzj/注释"><td class="id">ZzjNote</td><td class="name">zzj注释</td><td class="desc">画布注释（前端虚拟节点，无后端）</td></tr></tbody></table></section>
+  <div class="empty" id="empty">未找到匹配的节点</div>
+</main>
+<footer>
+  · 后端节点 57 个（56 经典 + 1 V3 图库）；另有前端虚拟节点 zzj注释（ZzjNote）列于 zzj/注释，不计入后端总数。
+  · 节点 ID 统一 Zzj 前缀。
+</footer>
+<script>
+const rows = [...document.querySelectorAll('tbody tr')];
+const sections = [...document.querySelectorAll('.cat')];
+const search = document.getElementById('search');
+const chips = [...document.querySelectorAll('.chip')];
+const empty = document.getElementById('empty');
+let filter = 'all';
+function apply() {
+  const q = search.value.trim().toLowerCase();
+  let visible = 0;
+  rows.forEach(r => {
+    const okCat = filter === 'all' || r.dataset.cat === filter;
+    const okQ = !q || r.dataset.search.includes(q);
+    const show = okCat && okQ;
+    r.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  sections.forEach(s => {
+    const shown = [...s.querySelectorAll('tbody tr')].filter(r => r.style.display !== 'none').length;
+    s.style.display = shown ? '' : 'none';
+  });
+  empty.style.display = visible ? 'none' : 'block';
+}
+chips.forEach(c => c.addEventListener('click', () => {
+  chips.forEach(x => x.classList.remove('active'));
+  c.classList.add('active');
+  filter = c.dataset.filter;
+  apply();
+}));
+search.addEventListener('input', apply);
+</script>
+</body>
+</html>

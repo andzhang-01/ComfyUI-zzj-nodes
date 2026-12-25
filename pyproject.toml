@@ -1,0 +1,26 @@
+[project]
+name = "zzj-nodes"
+version = "1.0.0"
+description = "zzj node pack: image IO, mask tools, LoRA manager, Qwen prompt optimizer and math/switch utilities"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+# 仅声明 ComfyUI 不自带的运行时依赖；torch / numpy / Pillow / aiohttp 由 ComfyUI 提供，
+# 不要写进这里，避免安装时覆盖用户的 CUDA 环境。
+dependencies = [
+    "psutil",
+    "opencv-python-headless",
+    "diskcache",
+]
+classifiers = [
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Repository = "https://github.com/YOUR_GITHUB/ComfyUI-zzj-nodes"
+"Bug Tracker" = "https://github.com/YOUR_GITHUB/ComfyUI-zzj-nodes/issues"
+
+[tool.comfy]
+PublisherId = "YOUR_PUBLISHER_ID"  # 在 registry.comfy.org 用 GitHub 账号注册后获得
+DisplayName = "zzj nodes"
+Icon = "https://raw.githubusercontent.com/YOUR_GITHUB/ComfyUI-zzj-nodes/main/icon.png"
+requires-comfyui = ">=0.3.60"  # 按实际最低验证版本调整

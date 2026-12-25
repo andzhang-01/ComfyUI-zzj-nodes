@@ -1,0 +1,25 @@
+# ============================================================
+# ComfyUI-zzj-nodes 依赖清单
+# ============================================================
+# 仅列出 ComfyUI 不自带、且节点运行必需的第三方依赖。
+# torch / numpy / Pillow / aiohttp 由 ComfyUI 安装时自带，不再列入，
+# 避免 pip 安装时覆盖用户现有环境（尤其 torch 的 CUDA 版本）。
+#
+# 【必需】opencv-python-headless：遮罩模糊生长/圆角消除/裁剪V2/Qwen文本编码
+#         psutil：内存清理节点
+#         diskcache：Qwen 提示词优化节点的依赖检测项
+#
+# 【可选】scipy：仅遮罩裁剪V2「填充孔洞」用到
+#         imageio-ffmpeg：仅图像加载器加载视频/音频时兜底（系统已有 ffmpeg 可跳过）
+#         llama-cpp-python：仅 Qwen 提示词优化用到；必须与 ComfyUI 的 CUDA 版本
+#         精确匹配，强烈建议使用节点内置的「一键安装」按钮，不要手动 pip
+# ============================================================
+
+psutil
+opencv-python-headless
+diskcache
+
+# ---- 可选依赖（按需自行安装）----
+# scipy
+# imageio-ffmpeg
+# llama-cpp-python

@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zzj 姿势图库</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --panel: #ffffff; --ink: #23334c; --muted: #6b7a90;
+    --line: #d9e0ea; --accent: #2f6fed; --accent-ink: #ffffff; --heart: #e2506b;
+    --shadow: 0 2px 10px rgba(35, 51, 76, .08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  .topbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; background: rgba(245, 247, 251, .94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .search { flex: 1 1 260px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
+  .search input { flex: 1; min-width: 0; height: 34px; border: 0; outline: 0; background: transparent; }
+  .search button { border: 0; background: transparent; color: var(--muted); padding: 4px 6px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); transition: background .15s, color .15s, border-color .15s; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 0; }
+  .tab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 0 0 auto; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-align: left; }
+  .tab small { color: var(--muted); font-size: 12px; }
+  .tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tab[aria-selected="true"] small { color: var(--accent); }
+
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; }
+  .filters select { height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .angle-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+  .angle-filter button { height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 13px; }
+  .angle-filter button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .count { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .link { border: 0; background: transparent; color: var(--accent); padding: 4px 2px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; padding: 4px 16px 28px; }
+  .card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); cursor: zoom-in; }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .thumb { position: relative; aspect-ratio: 3 / 4; background: #e9edf3; overflow: hidden; }
+  .thumb > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge { position: absolute; left: 8px; top: 8px; display: flex; gap: 6px; }
+  .badge span { padding: 1px 8px; border-radius: 999px; background: rgba(35, 51, 76, .72); color: #fff; font-size: 12px; line-height: 20px; }
+  .overlay { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+  .overlay button { height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+  .overlay .heart[aria-pressed="true"] { color: var(--heart); }
+  .body { padding: 8px 10px 10px; }
+  .body h3 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { margin-top: 2px; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strips { display: flex; gap: 6px; padding: 0 10px 10px; overflow-x: auto; }
+  .strips button { position: relative; flex: 0 0 auto; width: 44px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #eef1f6; overflow: hidden; }
+  .strips button img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+  .strips button span { display: block; font-size: 11px; line-height: 18px; color: var(--muted); }
+  .strips button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .strips button.on span { color: var(--accent); }
+
+  .empty { grid-column: 1 / -1; padding: 48px 16px; text-align: center; color: var(--muted); }
+  .empty h3 { margin: 0 0 6px; color: var(--ink); }
+
+  dialog { border: 0; border-radius: 14px; padding: 0; box-shadow: 0 18px 60px rgba(15, 25, 40, .35); }
+  dialog::backdrop { background: rgba(15, 25, 40, .55); }
+  .random-dialog { width: min(420px, 92vw); }
+  .random-dialog form { padding: 18px 20px; }
+  .random-dialog h3 { margin: 0 0 4px; }
+  .random-dialog p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .random-options { display: flex; flex-wrap: wrap; gap: 8px 14px; max-height: 46vh; overflow: auto; }
+  .random-options label { display: flex; align-items: center; gap: 6px; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .btn { height: 34px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  .viewer { width: min(1100px, 96vw); height: min(92vh, 860px); }
+  .viewer-inner { display: grid; grid-template-columns: minmax(0, 1fr) 280px; height: 100%; }
+  .stage { position: relative; display: flex; align-items: center; justify-content: center; background: #10151d; }
+  .stage img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .stage .loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #cfd8e6; font-size: 13px; }
+  .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 64px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 22px; line-height: 1; }
+  .nav-btn:hover { background: rgba(255, 255, 255, .28); }
+  .nav-btn.prev { left: 10px; } .nav-btn.next { right: 10px; }
+  .panel { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--panel); overflow: auto; }
+  .panel header { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+  .panel h2 { margin: 0; font-size: 17px; }
+  .panel .count { margin: 0; }
+  .panel dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+  .panel dt { color: var(--muted); }
+  .panel dd { margin: 0; word-break: break-all; }
+  .panel .angles { display: flex; gap: 8px; flex-wrap: wrap; }
+  .panel .angles button { width: 56px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #eef1f6; overflow: hidden; }
+  .panel .angles button img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+  .panel .angles button span { display: block; font-size: 11px; line-height: 18px; color: var(--muted); }
+  .panel .angles button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .panel .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .panel .row .btn { flex: 1 1 auto; text-align: center; text-decoration: none; line-height: 32px; }
+  .heart-btn[aria-pressed="true"] { color: var(--heart); border-color: var(--heart); }
+  .hint { margin-top: auto; color: var(--muted); font-size: 12px; }
+  kbd { padding: 0 4px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; font: 11px/1.4 ui-monospace, monospace; }
+
+  @media (max-width: 760px) {
+    .viewer { width: 100vw; height: 100vh; max-width: none; max-height: none; border-radius: 0; }
+    .viewer-inner { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+    .panel { max-height: 46vh; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <label class="search">
+    <input id="searchInput" type="search" placeholder="搜索姿势名称、编号、体系、分类…" autocomplete="off">
+    <button id="searchClear" type="button" hidden aria-label="清除搜索">清除</button>
+  </label>
+  <div class="actions">
+    <button id="favorites" class="chip" type="button" aria-pressed="false">收藏 0</button>
+    <button id="randomToggle" class="chip" type="button" aria-pressed="false">随机排序</button>
+    <button id="randomSettings" class="chip" type="button">随机分类</button>
+  </div>
+</header>
+
+<nav id="lineTabs" class="tabs" role="tablist" aria-label="姿势体系"></nav>
+
+<div class="filters">
+  <select id="categorySelect" aria-label="动作分类"></select>
+  <div id="angleFilter" class="angle-filter" aria-label="视角筛选"></div>
+  <button id="resetAll" class="link" type="button">重置筛选</button>
+  <span id="resultCount" class="count"></span>
+</div>
+
+<main id="grid" class="grid" aria-live="polite"></main>
+
+<dialog id="randomDialog" class="random-dialog">
+  <form method="dialog">
+    <h3>随机分类范围</h3>
+    <p>勾选允许出现在「随机排序」里的姿势体系，未勾选的会在随机时跳过。</p>
+    <div id="randomOptions" class="random-options"></div>
+    <div class="dialog-actions">
+      <button class="btn" value="cancel" type="submit">取消</button>
+      <button class="btn primary" value="save" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="viewer" class="viewer">
+  <div class="viewer-inner">
+    <div class="stage">
+      <img id="viewerImage" alt="">
+      <span id="viewerStatus" class="loading" hidden>正在加载原图…</span>
+      <button id="anglePrev" class="nav-btn prev" type="button" aria-label="上一张">‹</button>
+      <button id="angleNext" class="nav-btn next" type="button" aria-label="下一张">›</button>
+    </div>
+    <aside class="panel">
+      <header>
+        <h2 id="viewerTitle"></h2>
+        <button id="viewerClose" class="link" type="button">关闭</button>
+      </header>
+      <span id="viewerPosition" class="count"></span>
+      <dl id="viewerMeta"></dl>
+      <div id="viewerAngles" class="angles" aria-label="同姿势的其他视角"></div>
+      <div class="row">
+        <button id="usePose" class="btn primary" type="button">使用此姿势</button>
+        <button id="viewerFavorite" class="btn heart-btn" type="button" aria-pressed="false">收藏</button>
+        <a id="openOriginal" class="btn" target="_blank" rel="noopener">打开原图</a>
+      </div>
+      <p class="hint"><kbd>←</kbd> <kbd>→</kbd> 切换视角　<kbd>↑</kbd> <kbd>↓</kbd> 切换姿势　<kbd>Esc</kbd> 关闭</p>
+    </aside>
+  </div>
+</dialog>
+
+<script type="module">
+import { loadFavorites, setFavorite } from "../ui/zzj_ghil_favorites.js";
+
+const ANGLES = ["正面", "俯视", "仰视", "侧面", "斜侧"];
+const STORE_RANDOM = "zzj-ghil-pose-random";
+const $ = (sel) => document.querySelector(sel);
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => Number(n).toLocaleString("zh-CN");
+
+const initial = new URLSearchParams(location.search);
+const state = {
+  line: initial.get("category") || "",
+  category: "",
+  angle: "",
+  query: "",
+  favoritesOnly: initial.get("favorites") === "true",
+  random: false,
+};
+try { state.random = localStorage.getItem(STORE_RANDOM) === "true"; } catch {}
+
+let rows = [];
+let groups = [];
+let lines = [];
+let viewList = [];
+let favorites = new Set();
+let randomExcluded = new Set();
+const viewer = { index: 0, angle: 0, list: [], returnFocus: null };
+
+/* ---------- 数据 ---------- */
+
+const groupKey = (row) => (row.custom ? row.id : `${row.体系}|${row.姿势编号 || row.id}`);
+
+function prepare(data) {
+  const assetUrl = (path) => "./assets/" + String(path).split("/").map(encodeURIComponent).join("/");
+  rows = data.map((row) => {
+    const version = row.custom ? "?v=" + row.version : "";
+    return {
+      ...row,
+      "原图": assetUrl(row.原图) + version,
+      "缩略图": assetUrl(row.缩略图) + version,
+      _search: `${row.姿势名称 || ""} ${row.id || ""} ${row.分类 || ""} ${row.姿势编号 || ""} ${row.prompt || ""} ${row.体系 || ""}`.toLowerCase(),
+    };
+  });
+  lines = [...new Set(rows.map((row) => row.体系).filter(Boolean))];
+  if (state.line && !lines.includes(state.line)) { state.line = ""; state.category = ""; state.angle = ""; }
+  const map = new Map();
+  groups = [];
+  for (const row of rows) {
+    const key = groupKey(row);
+    if (!map.has(key)) {
+      const group = { key, system: row.体系, number: row.姿势编号, name: row.姿势名称 || "未命名", category: row.分类, items: [], angles: new Map() };
+      map.set(key, group);
+      groups.push(group);
+    }
+    const group = map.get(key);
+    group.items.push(row);
+    if (row.角度) group.angles.set(row.角度, row);
+  }
+  for (const group of groups) {
+    const ordered = [];
+    for (const angle of ANGLES) {
+      const hit = group.angles.get(angle);
+      if (hit) ordered.push(hit);
+    }
+    for (const item of group.items) if (!ordered.includes(item)) ordered.push(item);
+    group.order = ordered;
+  }
+  groups.sort((a, b) => (lines.indexOf(a.system) - lines.indexOf(b.system)) || String(a.number || "").localeCompare(String(b.number || "")));
+  renderTabs();
+  renderCategories();
+  renderAngles();
+}
+
+function matches(row) {
+  if (state.line && row.体系 !== state.line) return false;
+  if (state.category && row.分类 !== state.category) return false;
+  if (state.angle && row.角度 !== state.angle) return false;
+  if (state.query && !row._search.includes(state.query)) return false;
+  if (state.favoritesOnly && !favorites.has(row.id)) return false;
+  return true;
+}
+
+/* ---------- 渲染 ---------- */
+
+function renderTabs() {
+  const tabs = [["", "全部", rows.length, groups.length], ...lines.map((line) => [
+    line, line,
+    rows.filter((row) => row.体系 === line).length,
+    groups.filter((group) => group.system === line).length,
+  ])];
+  $("#lineTabs").innerHTML = tabs.map(([value, label, images, poses]) =>
+    `<button class="tab" role="tab" type="button" data-line="${esc(value)}" aria-selected="${state.line === value}">` +
+    `<strong>${esc(label)}</strong><small>${fmt(images)} 张 · ${fmt(poses)} 组</small></button>`).join("");
+}
+
+function renderCategories() {
+  const categories = [...new Set(rows.filter((row) => !state.line || row.体系 === state.line).map((row) => row.分类).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "zh-CN"));
+  $("#categorySelect").innerHTML = `<option value="">全部分类</option>` + categories.map((category) =>
+    `<option value="${esc(category)}"${state.category === category ? " selected" : ""}>${esc(category)}</option>`).join("");
+}
+
+function renderAngles() {
+  $("#angleFilter").innerHTML = ["", ...ANGLES].map((angle) =>
+    `<button type="button" data-angle="${esc(angle)}" aria-pressed="${state.angle === angle}">${angle || "全部视角"}</button>`).join("");
+}
+
+function actionsHtml(item) {
+  const liked = favorites.has(item.id);
+  return `<div class="overlay">` +
+    `<button type="button" class="use" data-use="${esc(item.id)}">使用</button>` +
+    `<button type="button" class="heart" data-favorite="${esc(item.id)}" aria-pressed="${liked}" aria-label="${liked ? "取消收藏" : "收藏"}">${liked ? "♥" : "♡"}</button>` +
+    `</div>`;
+}
+
+function cardHtml(entry, index) {
+  const { group, item } = entry;
+  const strips = group.order.length > 1 ? `<div class="strips">` + group.order.map((angleItem) =>
+    `<button type="button" class="strip-btn${angleItem === item ? " on" : ""}" data-angle="${esc(angleItem.角度)}" title="${esc(angleItem.角度)}">` +
+    `<img src="${esc(angleItem["缩略图"])}" alt="" loading="lazy" decoding="async"><span>${esc(angleItem.角度 || "—")}</span></button>`).join("") + `</div>` : "";
+  return `<article class="card" tabindex="0" data-index="${index}" aria-label="${esc(group.name)}，${esc(item.角度 || "")}视角">` +
+    `<div class="thumb">` +
+    `<img src="${esc(item["缩略图"])}" alt="${esc(group.name)} · ${esc(item.角度 || "")}" loading="lazy" decoding="async">` +
+    `<div class="badge"><span>${esc(group.number || item.角度 || "")}</span>${group.number ? `<span>${esc(item.角度 || "")}</span>` : ""}</div>` +
+    actionsHtml(item) +
+    `</div>` +
+    `<div class="body"><h3>${esc(group.name)}</h3><div class="meta">${esc([item.custom ? "自定义" : "", group.system, group.category].filter(Boolean).join(" · "))}</div></div>` +
+    strips +
+    `</article>`;
+}
+
+function syncControls() {
+  $("#favorites").setAttribute("aria-pressed", String(state.favoritesOnly));
+  $("#favorites").textContent = `收藏 ${favorites.size}`;
+  $("#randomToggle").setAttribute("aria-pressed", String(state.random));
+  $("#searchClear").hidden = !state.query;
+  document.querySelectorAll(".tab").forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.line === state.line)));
+  document.querySelectorAll("#angleFilter button").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.angle === state.angle)));
+}
+
+function computeEntries() {
+  const entries = [];
+  for (const group of groups) {
+    if (state.random && !state.line && !state.favoritesOnly && randomExcluded.has(group.system)) continue;
+    const hit = group.order.find(matches);
+    if (hit) entries.push({ group, item: hit });
+  }
+  if (state.random && !state.line) {
+    for (let i = entries.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [entries[i], entries[j]] = [entries[j], entries[i]];
+    }
+  }
+  return entries;
+}
+
+function render() {
+  viewList = computeEntries();
+  const grid = $("#grid");
+  grid.innerHTML = viewList.length
+    ? viewList.map(cardHtml).join("")
+    : `<div class="empty"><h3>没有找到匹配的姿势</h3><p>试试更换关键词或减少筛选条件。</p><button class="btn" type="button" id="emptyReset">重置全部筛选</button></div>`;
+  $("#resultCount").textContent = `${fmt(viewList.length)} 组姿势`;
+  syncControls();
+}
+
+/* ---------- 收藏 ---------- */
+
+async function toggleFavorite(id) {
+  try {
+    favorites = await setFavorite("pose", id);
+  } catch (error) {
+    alert(`无法保存收藏：${error.message}`);
+    return;
+  }
+  syncFavoriteMarks();
+  if (state.favoritesOnly) render();
+  else syncControls();
+}
+
+function syncFavoriteMarks() {
+  document.querySelectorAll("[data-favorite]").forEach((btn) => {
+    const liked = favorites.has(btn.dataset.favorite);
+    btn.setAttribute("aria-pressed", String(liked));
+    btn.setAttribute("aria-label", liked ? "取消收藏" : "收藏");
+    btn.textContent = liked ? "♥" : "♡";
+  });
+  if ($("#viewer").open) {
+    const item = currentViewerItem();
+    if (item) {
+      const liked = favorites.has(item.id);
+      $("#viewerFavorite").setAttribute("aria-pressed", String(liked));
+      $("#viewerFavorite").textContent = liked ? "已收藏" : "收藏";
+    }
+  }
+}
+
+/* ---------- 大图查看 ---------- */
+
+function currentViewerItem() {
+  const entry = viewer.list[viewer.index];
+  if (!entry) return null;
+  return entry.group.order[viewer.angle] || entry.item;
+}
+
+function clampAngle(entry) {
+  const index = entry ? entry.group.order.indexOf(entry.item) : -1;
+  return index >= 0 ? index : 0;
+}
+
+function openViewer(index, item) {
+  const entry = viewList[index];
+  if (!entry) return;
+  entry.item = item || entry.item;
+  viewer.list = viewList.slice();
+  viewer.index = index;
+  viewer.angle = clampAngle(entry);
+  viewer.returnFocus = document.activeElement;
+  $("#viewer").showModal();
+  showViewer();
+  $("#viewerClose").focus({ preventScroll: true });
+}
+
+let viewerToken = 0;
+
+function showViewer() {
+  const entry = viewer.list[viewer.index];
+  if (!entry) return;
+  const group = entry.group;
+  const item = currentViewerItem();
+  if (!item) return;
+  entry.item = item;
+  const token = ++viewerToken;
+  const image = $("#viewerImage");
+  image.src = item["缩略图"];
+  image.alt = `${group.name} · ${item.角度 || ""}`;
+  $("#viewerStatus").hidden = false;
+  const full = new Image();
+  full.decoding = "async";
+  full.onload = () => {
+    if (token !== viewerToken) return;
+    image.src = item["原图"];
+    $("#viewerStatus").hidden = true;
+  };
+  full.onerror = () => {
+    if (token !== viewerToken) return;
+    $("#viewerStatus").textContent = "原图加载失败，可点击「打开原图」重试";
+  };
+  full.src = item["原图"];
+  $("#viewerTitle").textContent = group.name;
+  $("#viewerPosition").textContent = `${viewer.index + 1} / ${viewer.list.length}`;
+  $("#viewerMeta").innerHTML = [
+    ["体系", item.体系 || "—"], ["姿势编号", item.姿势编号 || "—"], ["动作分类", item.分类 || "—"],
+    ["当前视角", item.角度 || "—"], ["图片 ID", item.id],
+  ].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  $("#viewerAngles").innerHTML = group.order.length > 1 ? group.order.map((angleItem, i) =>
+    `<button type="button" class="${angleItem === item ? "on" : ""}" data-viewer-angle="${i}">` +
+    `<img src="${esc(angleItem["缩略图"])}" alt="" decoding="async"><span>${esc(angleItem.角度 || "—")}</span></button>`).join("") : "";
+  $("#openOriginal").href = item["原图"];
+  const liked = favorites.has(item.id);
+  $("#viewerFavorite").setAttribute("aria-pressed", String(liked));
+  $("#viewerFavorite").textContent = liked ? "已收藏" : "收藏";
+  $("#usePose").textContent = "使用此姿势";
+  $("#usePose").title = "当前姿势：" + item.id;
+}
+
+function stepAngle(delta) {
+  const entry = viewer.list[viewer.index];
+  if (!entry) return;
+  const total = entry.group.order.length;
+  if (total > 1) {
+    viewer.angle = (viewer.angle + delta + total) % total;
+    showViewer();
+    return;
+  }
+  stepPose(delta);
+}
+
+function stepPose(delta) {
+  const total = viewer.list.length;
+  if (total <= 1) return;
+  viewer.index = (viewer.index + delta + total) % total;
+  viewer.angle = clampAngle(viewer.list[viewer.index]);
+  showViewer();
+  const card = document.querySelector(`.card[data-index="${viewer.index}"]`);
+  if (card) card.scrollIntoView({ block: "nearest" });
+}
+
+function selectPose(id) {
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: "zzj-ghil-select", id, category: state.line, favorites: state.favoritesOnly }, location.origin);
+  } else {
+    $("#usePose").textContent = "姿势 ID：" + id;
+  }
+}
+
+/* ---------- 随机分类设置 ---------- */
+
+function openRandomSettings() {
+  const systems = [...new Set(rows.map((row) => row.体系).filter(Boolean))];
+  $("#randomOptions").innerHTML = systems.map((system) =>
+    `<label><input type="checkbox" value="${esc(system)}"${randomExcluded.has(system) ? "" : " checked"}><span>${esc(system)}</span></label>`).join("");
+  $("#randomDialog").showModal();
+}
+
+async function saveRandomSettings() {
+  const excluded = [...document.querySelectorAll("#randomOptions input:not(:checked)")].map((input) => input.value);
+  const response = await fetch("random-categories", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ excluded }),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  randomExcluded = new Set(data.excluded);
+  if (window.parent !== window) window.parent.postMessage({ type: "zzj-ghil-categories-updated" }, location.origin);
+  render();
+}
+
+/* ---------- 事件 ---------- */
+
+$("#lineTabs").addEventListener("click", (event) => {
+  const tab = event.target.closest(".tab");
+  if (!tab || tab.dataset.line === state.line) return;
+  state.line = tab.dataset.line;
+  state.category = "";
+  renderCategories();
+  render();
+});
+
+$("#categorySelect").addEventListener("change", (event) => { state.category = event.target.value; render(); });
+$("#angleFilter").addEventListener("click", (event) => {
+  const btn = event.target.closest("button[data-angle]");
+  if (!btn) return;
+  state.angle = btn.dataset.angle;
+  render();
+});
+
+let searchTimer;
+$("#searchInput").addEventListener("input", (event) => {
+  $("#searchClear").hidden = !event.target.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { state.query = event.target.value.trim().toLowerCase(); render(); }, 120);
+});
+$("#searchClear").addEventListener("click", () => {
+  $("#searchInput").value = "";
+  state.query = "";
+  render();
+  $("#searchInput").focus();
+});
+
+$("#favorites").addEventListener("click", () => { state.favoritesOnly = !state.favoritesOnly; render(); });
+$("#randomToggle").addEventListener("click", () => {
+  state.random = !state.random;
+  try { localStorage.setItem(STORE_RANDOM, String(state.random)); } catch {}
+  render();
+});
+$("#randomSettings").addEventListener("click", openRandomSettings);
+$("#resetAll").addEventListener("click", () => {
+  state.category = "";
+  state.angle = "";
+  state.query = "";
+  $("#searchInput").value = "";
+  renderCategories();
+  render();
+});
+
+$("#grid").addEventListener("click", (event) => {
+  const use = event.target.closest("[data-use]");
+  if (use) { selectPose(use.dataset.use); return; }
+  const fav = event.target.closest("[data-favorite]");
+  if (fav) { toggleFavorite(fav.dataset.favorite); return; }
+  if (event.target.closest("#emptyReset")) {
+    state.line = ""; state.category = ""; state.angle = ""; state.query = ""; state.favoritesOnly = false;
+    $("#searchInput").value = "";
+    renderTabs(); renderCategories(); render();
+    return;
+  }
+  const strip = event.target.closest(".strip-btn");
+  const card = event.target.closest(".card");
+  if (!card) return;
+  const entry = viewList[Number(card.dataset.index)];
+  if (!entry) return;
+  if (strip) {
+    const hit = entry.group.order.find((item) => item.角度 === strip.dataset.angle);
+    if (hit) {
+      entry.item = hit;
+      const image = card.querySelector(".thumb > img");
+      if (image) { image.src = hit["缩略图"]; image.alt = `${entry.group.name} · ${hit.角度 || ""}`; }
+      card.querySelectorAll(".strip-btn").forEach((btn) => btn.classList.toggle("on", btn === strip));
+    }
+    return;
+  }
+  openViewer(Number(card.dataset.index), entry.item);
+});
+
+$("#grid").addEventListener("mouseover", (event) => {
+  const strip = event.target.closest(".strip-btn");
+  if (!strip) return;
+  const card = strip.closest(".card");
+  const entry = card && viewList[Number(card.dataset.index)];
+  if (!entry) return;
+  const hit = entry.group.order.find((item) => item.角度 === strip.dataset.angle);
+  if (!hit || hit === entry.item) return;
+  entry.item = hit;
+  const image = card.querySelector(".thumb > img");
+  if (image) { image.src = hit["缩略图"]; image.alt = `${entry.group.name} · ${hit.角度 || ""}`; }
+  card.querySelectorAll(".strip-btn").forEach((btn) => btn.classList.toggle("on", btn === strip));
+});
+
+$("#grid").addEventListener("keydown", (event) => {
+  if (!["Enter", " "].includes(event.key)) return;
+  const card = event.target.closest(".card");
+  if (!card || event.target.closest("button")) return;
+  event.preventDefault();
+  const index = Number(card.dataset.index);
+  const entry = viewList[index];
+  if (entry) openViewer(index, entry.item);
+});
+
+$("#viewer").addEventListener("click", (event) => {
+  if (event.target === $("#viewer")) return closeViewer();
+  const angleBtn = event.target.closest("[data-viewer-angle]");
+  if (angleBtn) { viewer.angle = Number(angleBtn.dataset.viewerAngle); showViewer(); return; }
+  const item = currentViewerItem();
+  if (!item) return;
+  if (event.target.closest("#anglePrev")) return stepAngle(-1);
+  if (event.target.closest("#angleNext")) return stepAngle(1);
+  if (event.target.closest("#viewerClose")) return closeViewer();
+  if (event.target.closest("#usePose")) return selectPose(item.id);
+  if (event.target.closest("#viewerFavorite")) return toggleFavorite(item.id);
+});
+
+$("#viewer").addEventListener("keydown", (event) => {
+  if (event.key === "Escape") { event.preventDefault(); closeViewer(); return; }
+  if (event.key === "ArrowLeft") { event.preventDefault(); stepAngle(-1); return; }
+  if (event.key === "ArrowRight") { event.preventDefault(); stepAngle(1); return; }
+  if (event.key === "ArrowUp") { event.preventDefault(); stepPose(-1); return; }
+  if (event.key === "ArrowDown") { event.preventDefault(); stepPose(1); }
+});
+
+function closeViewer() {
+  viewerToken++;
+  $("#viewer").close();
+  if (viewer.returnFocus && document.contains(viewer.returnFocus)) viewer.returnFocus.focus({ preventScroll: true });
+}
+
+$("#randomDialog").addEventListener("close", async () => {
+  if ($("#randomDialog").returnValue !== "save") return;
+  try { await saveRandomSettings(); }
+  catch (error) { alert(`无法保存随机分类设置：${error.message}`); }
+});
+
+/* ---------- 宿主通信 ---------- */
+
+window.addEventListener("message", (event) => {
+  if (event.origin !== location.origin || event.source !== window.parent) return;
+  const data = event.data;
+  if (!data || data.type !== "zzj-ghil-current") return;
+  if (typeof data.category === "string") {
+    state.line = lines.includes(data.category) ? data.category : "";
+    state.category = "";
+    renderTabs();
+    renderCategories();
+  }
+  if (typeof data.favorites === "boolean") state.favoritesOnly = data.favorites;
+  render();
+  const current = rows.find((row) => row.id === data.id);
+  if (current) $("#usePose").title = "当前节点：" + current.id;
+});
+
+/* ---------- 启动 ---------- */
+
+async function boot() {
+  const [catalogResponse, settingsResponse] = await Promise.all([fetch("./catalog"), fetch("random-categories")]);
+  const settings = await settingsResponse.json();
+  if (!settingsResponse.ok) throw new Error(settings.error || `random-categories HTTP ${settingsResponse.status}`);
+  randomExcluded = new Set(settings.excluded || []);
+  if (!catalogResponse.ok) throw new Error(`catalog HTTP ${catalogResponse.status}`);
+  const data = await catalogResponse.json();
+  favorites = await loadFavorites("pose", data);
+  prepare(data);
+  render();
+  if (window.parent !== window) window.parent.postMessage({ type: "zzj-ghil-ready" }, location.origin);
+}
+
+boot().catch((error) => {
+  console.error(error);
+  $("#resultCount").textContent = "图库加载失败";
+  $("#grid").innerHTML = `<div class="empty"><h3>无法读取姿势数据</h3>` +
+    `<p>请检查 models/GHIL/pose/data/pose-zh.json 是否存在（${esc(error.message)}）。</p>` +
+    `<button class="btn" type="button" onclick="location.reload()">重新加载</button></div>`;
+});
+</script>
+</body>
+</html>
